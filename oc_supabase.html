@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星穹紀事 · 星夜檔案館 — OC 多人世界觀互動設定集</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- 載入 Google Fonts: Noto Serif TC, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #0E111A;
+      --bg-card: rgba(22, 27, 42, 0.74);
+      --bg-card-solid: #161B2A;
+      --accent-theme: #F59E0B;
+      --accent-gold: #D4AF37;
+      --accent-ice: #7DD3FC;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: #E2E8F0;
+      background-image:
+        radial-gradient(circle at 14% 14%, color-mix(in srgb, var(--accent-theme) 15%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 86% 24%, rgba(125, 211, 252, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(212, 175, 55, 0.07) 0%, transparent 50%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
+      background-attachment: fixed;
+      transition: background-image 0.5s ease;
+    }
+
+    .archive-glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .theme-text { color: var(--accent-theme); }
+    .theme-bg { background-color: var(--accent-theme); }
+    .theme-border { border-color: var(--accent-theme); }
+    .theme-glow {
+      box-shadow: 0 0 28px -4px color-mix(in srgb, var(--accent-theme) 42%, transparent);
+    }
+
+    .portrait-frame {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(14, 17, 26, 0.92) 100%);
+    }
+    .portrait-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid color-mix(in srgb, var(--accent-theme) 45%, transparent);
+      border-radius: 0.75rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* 手風琴平滑動畫 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease-out;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* 自訂捲軸與隱藏橫向捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0E14; }
+    ::-webkit-scrollbar-thumb { background: #2D354C; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-theme); }
+
+    .no-scrollbar::-webkit-scrollbar { height: 4px; }
+    .no-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .no-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="font-sans min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ==================== 頂部導覽、雲端同步狀態與角色切換列 ==================== -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0E111A]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
+
+      <!-- 第一排：品牌識別、雲端同步徽章、管理員權限狀態與操作按鈕 -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+
+        <!-- 左側：品牌、雲端狀態、身分徽章 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full theme-bg animate-pulse"></span>
+            <span class="font-serif font-bold text-base sm:text-lg tracking-wider text-amber-200">
+              星穹紀事
+            </span>
+            <span class="hidden md:inline font-mono text-[11px] text-slate-400 px-1.5 py-0.5 rounded bg-white/5 border border-white/10">
+              ASTRAL ARCHIVE
+            </span>
+          </div>
+
+          <!-- 雲端同步狀態徽章 -->
+          <button id="btn-cloud-sync-status" type="button" title="點擊重新從雲端同步最新資料" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800/90 text-slate-300 border border-white/10 hover:border-white/25 transition cursor-pointer">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="cloud-status-text">本機預設模式</span>
+          </button>
+
+          <!-- 訪客閱覽模式徽章 -->
+          <span id="guest-mode-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800/80 text-slate-300 border border-white/10">
+            <span>👁️</span>
+            <span>訪客唯讀</span>
+          </span>
+
+          <!-- 管理員已登入徽章（預設隱藏） -->
+          <span id="admin-mode-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40">
+            <span>👑</span>
+            <span id="admin-email-label">管理員已登入</span>
+          </span>
+        </div>
+
+        <!-- 右側：區塊錨點、隨機抽卡、JSON 匯出、管理員登入/編輯工具 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <nav class="hidden xl:flex items-center gap-3 mr-1.5 text-xs text-slate-300">
+            <a href="#section-hero" class="hover:text-amber-300 transition">名片與立繪</a>
+            <a href="#section-profile" class="hover:text-amber-300 transition">基本與能力</a>
+            <a href="#section-timeline" class="hover:text-amber-300 transition">生平時間線</a>
+            <a href="#section-relations" class="hover:text-amber-300 transition">羈絆與彩蛋</a>
+            <a href="#section-network" class="hover:text-amber-300 transition">關聯星圖</a>
+          </nav>
+
+          <!-- 隨機切換 OC（全體可用） -->
+          <button id="btn-random-oc" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/8 hover:bg-white/15 text-amber-200 border border-amber-400/30 active:scale-95 transition cursor-pointer">
+            <span>🎲</span>
+            <span>隨機切換</span>
+          </button>
+
+          <!-- 匯出全世界觀 JSON（全體可用） -->
+          <button id="btn-export-world-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/6 hover:bg-white/12 text-slate-200 border border-white/15 active:scale-95 transition cursor-pointer" title="匯出完整世界觀與所有 OC JSON">
+            <span>📥</span>
+            <span class="hidden sm:inline">匯出 JSON</span>
+          </button>
+
+          <!-- 訪客狀態顯示：管理員登入按鈕 -->
+          <button id="btn-open-login" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-white/15 active:scale-95 transition cursor-pointer">
+            <span>🔐</span>
+            <span>管理員登入</span>
+          </button>
+
+          <!-- 管理員專屬工具列（未登入時完全隱藏） -->
+          <div id="admin-toolbar-group" class="hidden flex-wrap items-center gap-1.5">
+            <button id="btn-open-editor" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs sm:text-sm theme-bg text-slate-950 font-bold hover:opacity-90 active:scale-95 transition shadow-md cursor-pointer">
+              <span>✏️</span>
+              <span>編輯 OC</span>
+            </button>
+
+            <button id="btn-quick-new-oc" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 active:scale-95 transition cursor-pointer">
+              <span>➕</span>
+              <span>新增</span>
+            </button>
+
+            <button id="btn-import-json-trigger" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 active:scale-95 transition cursor-pointer" title="匯入世界觀 JSON 並同步至雲端">
+              <span>📤</span>
+              <span class="hidden md:inline">匯入 JSON</span>
+            </button>
+            <input id="import-json-input" type="file" accept="application/json,.json" class="hidden">
+
+            <button id="btn-delete-oc" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 active:scale-95 transition cursor-pointer" title="刪除目前角色">
+              <span>🗑️</span>
+            </button>
+
+            <button id="btn-reset-defaults" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer" title="恢復為預設 6 位角色">
+              <span>↺</span>
+              <span class="hidden lg:inline">重置預設</span>
+            </button>
+
+            <button id="btn-admin-logout" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-rose-950/60 text-slate-300 hover:text-rose-200 border border-white/10 transition cursor-pointer">
+              <span>登出</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二排：多角色檔案導覽列（6+ 位角色編號標籤 + 搜尋過濾） -->
+      <div class="pt-2 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div id="oc-switcher-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" role="tablist" aria-label="切換原創角色">
+          <!-- JS 動態注入角色標籤 -->
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="relative flex-1 sm:w-48">
+            <input id="oc-search-input" type="text" placeholder="搜尋姓名 / 稱號 / 標籤..." class="w-full pl-7 pr-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400/50">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">🔍</span>
+          </div>
+          <span id="oc-count-badge" class="font-mono text-[11px] text-slate-400 px-2 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+            共 6 名
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== 主內容容器 ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12 sm:space-y-16">
+
+    <!-- ==================== 1. HERO 角色名片與立繪卡 ==================== -->
+    <section id="section-hero" class="archive-glass rounded-3xl p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+      <div class="hidden sm:flex items-center gap-2 absolute top-6 right-8 font-mono text-xs text-slate-400/80">
+        <span>ARCHIVE NO.</span>
+        <span id="hero-archive-id" class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-200">OC-001</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+
+        <!-- 左側：立繪展示卡 + 圖片上傳（僅管理員） + 色票卡 -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="portrait-frame rounded-2xl border border-white/15 overflow-hidden aspect-[4/4.3] flex items-center justify-center theme-glow group">
+            <div id="hero-svg-portrait" class="w-full h-full flex items-center justify-center p-6 transition-transform duration-500 group-hover:scale-[1.03]">
+              <!-- JS 動態渲染專屬 SVG 紋章 -->
+            </div>
+            <img id="hero-custom-image" src="" alt="角色自訂立繪" class="hidden w-full h-full object-cover">
+
+            <!-- 管理員立繪上傳 / 恢復紋章列 -->
+            <div id="portrait-admin-controls" class="hidden absolute bottom-3 inset-x-3 z-20 items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/85 backdrop-blur-md border border-amber-400/35 text-xs">
+              <label for="portrait-upload-input" class="inline-flex items-center gap-1.5 text-amber-200 hover:text-amber-300 cursor-pointer font-medium transition">
+                <span>📷</span>
+                <span id="upload-portrait-label">上傳 / 更換立繪</span>
+              </label>
+              <input id="portrait-upload-input" type="file" accept="image/*" class="hidden">
+
+              <button id="btn-reset-portrait" type="button" class="hidden text-slate-400 hover:text-rose-300 transition cursor-pointer">
+                恢復預設紋章
+              </button>
+            </div>
+          </div>
+
+          <!-- 印象色票卡（點擊一鍵複製 Hex） -->
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3.5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full theme-bg"></span>
+                角色印象色票（點擊複製色碼）
+              </span>
+              <span class="font-mono text-[11px] text-slate-500">PALETTE</span>
+            </div>
+            <div id="hero-color-palette" class="grid grid-cols-4 gap-2">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：姓名、稱號、語錄、世界觀定位與標籤 -->
+        <div class="lg:col-span-7 flex flex-col justify-center space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hero-genre-badge" class="px-3 py-1 rounded-full text-xs font-medium border theme-border theme-text bg-white/5">
+              現代奇幻 / 蒸氣龐克
+            </span>
+            <span id="hero-role-title" class="px-3 py-1 rounded-full text-xs font-medium bg-amber-400/10 text-amber-200 border border-amber-400/25">
+              觀星台鐘錶修復師
+            </span>
+          </div>
+
+          <div>
+            <h1 id="hero-name" class="font-serif font-black text-3xl sm:text-5xl tracking-tight text-white leading-tight">
+              星見 栞
+            </h1>
+            <p id="hero-alias" class="font-mono text-sm sm:text-base text-slate-400 mt-1.5 tracking-wider">
+              Shiori Hoshimi / ほしみ しおり
+            </p>
+          </div>
+
+          <blockquote class="relative rounded-2xl bg-slate-950/55 border-l-4 theme-border p-4 sm:p-5">
+            <span class="font-serif text-4xl leading-none theme-text opacity-40 absolute top-2 left-3">“</span>
+            <p id="hero-quote" class="font-serif text-base sm:text-lg text-amber-100/95 leading-relaxed pl-5">
+              齒輪一旦咬合，就沒有回頭的餘地；但只要找到那顆遺失的星砂發條，停滯的時間總會再次轉動。
+            </p>
+          </blockquote>
+
+          <div class="space-y-2">
+            <h2 class="text-xs font-mono uppercase tracking-widest text-slate-400">WORLDVIEW & POSITIONING · 世界觀定位</h2>
+            <p id="hero-tagline" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              任職於霧都高塔「星晷天文台」的年輕技師，能聽見古老機械殘留的記憶頻率，在齒輪與星象交織的邊界守護失落的時光契約。
+            </p>
+          </div>
+
+          <div class="pt-1">
+            <div id="hero-tags" class="flex flex-wrap gap-2">
+              <!-- JS 動態生成標籤 -->
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-2.5">
+            <button id="btn-hero-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono bg-white/[0.06] hover:bg-white/12 text-slate-200 border border-white/15 transition cursor-pointer">
+              <span>📥</span>
+              <span>匯出此角色 JSON</span>
+            </button>
+            <a href="#section-network" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/10 text-amber-200 border border-amber-400/25 transition">
+              <span>🕸️</span>
+              <span>查看角色關聯星圖</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 2. 基本檔案與性格能力雷達 ==================== -->
+    <section id="section-profile" class="space-y-6">
+      <div class="flex items-end justify-between border-b border-white/10 pb-3">
+        <div>
+          <span class="font-mono text-xs tracking-widest theme-text uppercase block">SECTION 01 · PROFILE & PARAMETERS</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mt-0.5">基本檔案與性格能力雷達</h2>
+        </div>
+        <span class="hidden sm:inline font-mono text-xs text-slate-400">BIOMETRICS & TRAITS</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 左欄（7欄）：基礎資料 + 外貌與背景 -->
+        <div class="lg:col-span-7 archive-glass rounded-3xl p-5 sm:p-7 flex flex-col justify-between space-y-6">
+          <div>
+            <h3 class="font-serif font-bold text-lg text-amber-200 mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rotate-45 theme-bg inline-block"></span>
+              <span>基礎生理與身分檔案</span>
+            </h3>
+            <div id="profile-basic-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+
+          <div class="space-y-4 pt-2 border-t border-white/10">
+            <div>
+              <h4 class="text-xs font-mono tracking-wider text-sky-300 uppercase mb-1.5">APPEARANCE · 外貌與服裝特徵</h4>
+              <p id="profile-appearance" class="text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+            <div>
+              <h4 class="text-xs font-mono tracking-wider text-amber-300 uppercase mb-1.5">BACKGROUND · 角色背景故事</h4>
+              <p id="profile-backstory" class="text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄（5欄）：六維能力雷達圖 + 性格光譜 -->
+        <div class="lg:col-span-5 archive-glass rounded-3xl p-5 sm:p-7 flex flex-col justify-between space-y-6">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif font-bold text-lg text-amber-200 flex items-center gap-2">
+                <span class="w-2 h-2 rotate-45 theme-bg inline-block"></span>
+                <span>六維能力雷達分析</span>
+              </h3>
+              <span class="font-mono text-xs text-slate-400">MAX 100</span>
+            </div>
+            <div class="w-full flex items-center justify-center py-2">
+              <svg id="radar-chart-svg" viewBox="0 0 320 290" class="w-full max-w-[320px] h-auto overflow-visible" role="img" aria-label="角色六維能力雷達圖"></svg>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-3.5">
+            <h4 class="text-xs font-mono tracking-wider text-slate-400 uppercase">PERSONALITY SPECTRUM · 性格傾向光譜</h4>
+            <div id="personality-bars" class="space-y-3"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. 角色生平時間線 ==================== -->
+    <section id="section-timeline" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-3">
+        <div>
+          <span class="font-mono text-xs tracking-widest theme-text uppercase block">SECTION 02 · CHRONICLES & TIMELINE</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mt-0.5">角色生平時間線</h2>
+        </div>
+
+        <div id="timeline-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="篩選時間線階段">
+          <button type="button" data-era="all" class="era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium theme-bg text-slate-950 font-bold transition cursor-pointer">
+            全部經歷
+          </button>
+          <button type="button" data-era="origin" class="era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">
+            童年與起源
+          </button>
+          <button type="button" data-era="turning" class="era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">
+            轉折事件
+          </button>
+          <button type="button" data-era="recent" class="era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">
+            近期動向
+          </button>
+        </div>
+      </div>
+
+      <div class="archive-glass rounded-3xl p-5 sm:p-8">
+        <div id="timeline-container" class="relative pl-6 sm:pl-10 border-l-2 border-white/15 space-y-6">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 人際羈絆與設定彩蛋 ==================== -->
+    <section id="section-relations" class="space-y-6">
+      <div class="flex items-end justify-between border-b border-white/10 pb-3">
+        <div>
+          <span class="font-mono text-xs tracking-widest theme-text uppercase block">SECTION 03 · BONDS & TRIVIA</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mt-0.5">人際羈絆與設定彩蛋</h2>
+        </div>
+        <span class="hidden sm:inline font-mono text-xs text-slate-400">RELATIONS & NOTES</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-4">
+          <h3 class="font-serif font-bold text-lg text-amber-200 flex items-center gap-2">
+            <span class="w-2 h-2 rotate-45 theme-bg inline-block"></span>
+            <span>重要角色關係網（點擊可跳轉至該角色）</span>
+          </h3>
+          <div id="relationships-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <h3 class="font-serif font-bold text-lg text-amber-200 flex items-center gap-2">
+            <span class="w-2 h-2 rotate-45 theme-bg inline-block"></span>
+            <span>設定小彩蛋（Trivia）</span>
+          </h3>
+          <div id="trivia-accordion" class="space-y-2.5">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 群像角色關聯性星圖與矩陣 ==================== -->
+    <section id="section-network" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-3">
+        <div>
+          <span class="font-mono text-xs tracking-widest theme-text uppercase block">SECTION 04 · CONSTELLATION & MATRIX</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mt-0.5">群像角色關聯性星圖</h2>
+        </div>
+
+        <!-- 星圖 / 矩陣視圖切換 -->
+        <div class="inline-flex rounded-xl bg-white/5 p-1 border border-white/10 text-xs" role="group" aria-label="關聯視圖切換">
+          <button id="btn-view-graph" type="button" class="px-3 py-1.5 rounded-lg theme-bg text-slate-950 font-bold transition cursor-pointer">
+            🕸️ 互動關係星圖
+          </button>
+          <button id="btn-view-matrix" type="button" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+            ⊞ N×N 關係矩陣
+          </button>
+        </div>
+      </div>
+
+      <!-- 關係類型圖例 -->
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 友好信賴
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 合作 / 搭檔
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> 對立 / 警戒
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> 過去淵源 / 秘密
+        </span>
+      </div>
+
+      <!-- 視圖一：互動 SVG 星圖 + 雙向關係解析面板 -->
+      <div id="network-graph-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 archive-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>點擊角色節點聚焦連線；點擊連線標籤查看雙向視角</span>
+            <button id="btn-reset-network-focus" type="button" class="text-amber-300 hover:underline cursor-pointer">顯示全部</button>
+          </div>
+          <div class="w-full flex items-center justify-center">
+            <svg id="relation-network-svg" viewBox="0 0 640 440" class="w-full h-auto max-h-[440px]" role="img" aria-label="原創角色關聯性星圖"></svg>
+          </div>
+        </div>
+
+        <!-- 雙向關係解析面板 -->
+        <div class="lg:col-span-5 archive-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div id="relation-detail-panel" class="space-y-4">
+            <!-- JS 動態渲染 A -> B 與 B -> A 雙向視角 -->
+          </div>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+            <span>提示：在編輯器中可調整雙向羈絆</span>
+            <button id="btn-jump-to-selected-pair" type="button" class="text-amber-300 hover:underline cursor-pointer">切換至起點角色 ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 視圖二：N x N 關係矩陣（預設隱藏） -->
+      <div id="network-matrix-view" class="hidden archive-glass rounded-3xl p-4 sm:p-6 overflow-x-auto">
+        <div id="relation-matrix-container">
+          <!-- JS 動態生成矩陣表格 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 頁尾 ==================== -->
+  <footer class="border-t border-white/10 mt-14 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span class="font-serif text-slate-300">星穹紀事 · 星夜檔案館（ASTRAL CHRONICLES）</span>
+      <span class="font-mono text-[11px] text-slate-500">訪客可自由瀏覽與匯出 JSON · 管理員登入後可修改、上傳立繪並同步至 Supabase</span>
+    </div>
+  </footer>
+
+  <!-- ==================== 管理員登入視窗 (Supabase Auth) ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="w-full max-w-md bg-[#141824]/95 text-slate-100 border border-amber-400/30 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950/75 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔐</span>
+          <h2 id="login-modal-title" class="font-serif font-bold text-lg text-amber-200">
+            管理員登入驗證
+          </h2>
+        </div>
+        <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="關閉登入視窗">
+          ✕
+        </button>
+      </div>
+
+      <form id="admin-login-form" class="p-6 space-y-4 text-sm">
+        <p id="login-mode-hint" class="text-xs text-slate-300 leading-relaxed">
+          請輸入您的管理員信箱與密碼以解鎖編輯、新增、刪除與雲端儲存權限。
+        </p>
+
+        <div>
+          <label for="login-email" class="block text-xs text-slate-300 mb-1">管理員信箱（Email）</label>
+          <input id="login-email" type="email" required autocomplete="username" placeholder="admin@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs text-slate-300 mb-1">管理員密碼</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+        </div>
+
+        <div id="login-error-msg" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btn-cancel-login" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/10 transition cursor-pointer">
+            取消
+          </button>
+          <button id="btn-submit-login" type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold theme-bg text-slate-950 hover:opacity-90 transition shadow-lg cursor-pointer">
+            登入並驗證
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 確認視窗 Modal ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="w-full max-w-md bg-[#141824] text-slate-100 border border-white/15 rounded-3xl shadow-2xl p-6 space-y-4">
+      <h3 id="confirm-modal-title" class="font-serif font-bold text-lg text-amber-200">確認操作</h3>
+      <p id="confirm-modal-desc" class="text-sm text-slate-300 leading-relaxed">確定要執行此操作嗎？</p>
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/10 transition cursor-pointer">
+          取消
+        </button>
+        <button id="btn-confirm-proceed" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer">
+          確認執行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 編輯 / 新增 OC 彈窗（含雙向關聯性編輯） ==================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#141824] text-slate-100 border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
+
+      <div class="px-5 sm:px-6 py-4 bg-slate-950/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="editor-modal-title" class="font-serif font-bold text-lg sm:text-xl text-amber-200">
+            ✏️ 角色檔案編輯器
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">修改角色設定與雙向羈絆，儲存後自動同步至雲端資料庫</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-new-blank-oc" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-400/30 hover:bg-sky-500/25 transition cursor-pointer">
+            + 建立全新空白 OC
+          </button>
+          <button id="btn-close-editor" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="關閉編輯器">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <form id="oc-editor-form" class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm">
+
+        <!-- 01. 基本識別與主題色彩 -->
+        <div class="space-y-4">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-amber-300 border-b border-white/10 pb-1.5">
+            01. 基本識別與主題色彩
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">角色姓名 *</label>
+              <input type="text" name="name" required class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">英文 / 日文別稱</label>
+              <input type="text" name="alias" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">稱號 / 職業定位</label>
+              <input type="text" name="roleTitle" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">世界觀題材標籤</label>
+              <input type="text" name="genre" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">專屬主題色（Hex）</label>
+              <div class="flex items-center gap-2">
+                <input type="color" name="themeColor" class="h-10 w-14 rounded-lg bg-transparent border border-white/15 cursor-pointer">
+                <input type="text" name="themeColorHex" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white focus:outline-none focus:border-amber-400">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">關鍵字標籤（以逗號分隔）</label>
+              <input type="text" name="tags" placeholder="例如：星象師, 守秘人, 外冷內熱" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">代表名言（Quote）</label>
+            <input type="text" name="quote" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">一句話世界觀定位</label>
+            <textarea name="tagline" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white focus:outline-none focus:border-amber-400"></textarea>
+          </div>
+        </div>
+
+        <!-- 02. 詳細檔案與背景設定 -->
+        <div class="space-y-4">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-amber-300 border-b border-white/10 pb-1.5">
+            02. 詳細檔案與背景設定
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">年齡</label>
+              <input type="text" name="age" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">生日</label>
+              <input type="text" name="birthday" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">身高</label>
+              <input type="text" name="height" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">種族 / 屬性</label>
+              <input type="text" name="species" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">所屬陣營 / 組織</label>
+              <input type="text" name="faction" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">隨身重要物品</label>
+              <input type="text" name="signatureItem" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">喜好事物</label>
+              <input type="text" name="likes" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-300 mb-1">討厭事物</label>
+              <input type="text" name="dislikes" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">外貌與服裝特徵</label>
+            <textarea name="appearance" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">角色背景故事</label>
+            <textarea name="backstory" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-white"></textarea>
+          </div>
+        </div>
+
+        <!-- 03. 六維能力數值 -->
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-amber-300 border-b border-white/10 pb-1.5">
+            03. 六維能力數值（0 ~ 100）
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">戰鬥力 (Combat)</label>
+              <input type="number" name="stat_combat" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">智慧 (Intellect)</label>
+              <input type="number" name="stat_intellect" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">社交 (Social)</label>
+              <input type="number" name="stat_social" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">敏捷 (Agility)</label>
+              <input type="number" name="stat_agility" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">精神力 (Spirit)</label>
+              <input type="number" name="stat_spirit" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">幸運 (Luck)</label>
+              <input type="number" name="stat_luck" min="0" max="100" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 font-mono text-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- 04. 雙向角色關聯性設定（選填） -->
+        <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-amber-300">
+            04. 設定 / 更新與其他 OC 的雙向關聯（選填）
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">對象角色</label>
+              <select name="relTargetId" id="editor-rel-target" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+                <!-- JS 動態填入其他角色 -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">關係類別</label>
+              <select name="relType" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+                <option value="">（不新增/更新關聯）</option>
+                <option value="ally">友好信賴</option>
+                <option value="partner">合作 / 搭檔</option>
+                <option value="rival">對立 / 警戒</option>
+                <option value="secret">過去淵源 / 秘密</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">目前 OC 眼中的對象標籤</label>
+              <input type="text" name="relLabelAtoB" placeholder="例如：星軌同盟、調查搭檔" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">對象眼中的目前 OC 標籤</label>
+              <input type="text" name="relLabelBtoA" placeholder="例如：可靠的解謎者" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">A → B 視角描述</label>
+              <input type="text" name="relNoteAtoB" placeholder="描述此角色對對象的看法..." class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">B → A 視角描述</label>
+              <input type="text" name="relNoteBtoA" placeholder="描述對象對此角色的看法..." class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">共同經歷 / 關鍵事件</label>
+            <input type="text" name="relEvent" placeholder="例如：星港潮汐共鳴事件" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+          </div>
+        </div>
+
+        <!-- 05. 追加生平時間線事件（選填） -->
+        <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-sky-300">
+            05. 追加生平時間線事件（選填）
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">年份 / 年齡標記</label>
+              <input type="text" name="newEventYear" placeholder="例如：星曆 104 年 / 19歲" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">階段分類</label>
+              <select name="newEventEra" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+                <option value="origin">童年與起源</option>
+                <option value="turning">轉折事件</option>
+                <option value="recent" selected>近期動向</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">事件標題</label>
+              <input type="text" name="newEventTitle" placeholder="輸入事件名稱" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">事件經過敘述</label>
+            <textarea name="newEventDesc" rows="2" placeholder="簡述此事件對角色造成的改變..." class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white"></textarea>
+          </div>
+        </div>
+
+      </form>
+
+      <div class="px-5 sm:px-6 py-4 bg-slate-950/80 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono bg-white/8 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer">
+          <span>📥</span>
+          <span>匯出此角色 JSON</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-editor" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-300 hover:bg-white/10 transition cursor-pointer">
+            取消
+          </button>
+          <button id="btn-save-oc" type="submit" form="oc-editor-form" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold theme-bg text-slate-950 hover:opacity-90 transition shadow-lg cursor-pointer">
+            儲存並同步至雲端
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 輕量 Toast 通知提示框 ==================== -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900/95 text-amber-200 border border-amber-400/40 shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full theme-bg"></span>
+      <span id="toast-message">已複製色碼</span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 0. SUPABASE 雲端設定區（請填入您的專案 URL 與 Anon Key） ====================
+    const SUPABASE_URL = 'https://rvntujioqkontqqjhxdb.supabase.co'; // 例如：'https://xxxxxxxxxxxx.supabase.co'
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2bnR1amlvcWtvbnRxcWpoeGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5MjkwNTMsImV4cCI6MjA3NTUwNTA1M30.YGPpQFss05qu3YmmHvnmfJycmhbQDTSKlzDz25Gbg6c'; // 例如：'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    const SUPABASE_ARCHIVE_TABLE = 'oc_archives';
+    const SUPABASE_ARCHIVE_ROW_ID = 'main_world';
+    const SUPABASE_ADMIN_TABLE = 'oc_admins';
+    const SUPABASE_PORTRAIT_BUCKET = 'oc-portraits';
+
+    let supabaseClient = null;
+    const isSupabaseConfigured = Boolean(
+      SUPABASE_URL &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_URL.includes('你的專案ID') &&
+      window.supabase?.createClient
+    );
+
+    if (isSupabaseConfigured) {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (err) {
+        console.error('Supabase 初始化失敗:', err);
+      }
+    }
+
+    // ==================== 1. 預設 6 位「星穹紀事」原創角色（OC）與雙向關聯資料庫 ====================
+    const INITIAL_OCS = [
+      {
+        id: 'oc-shiori',
+        archiveNo: 'OC-001',
+        name: '星見 栞',
+        alias: 'Shiori Hoshimi / ほしみ しおり',
+        roleTitle: '星晷天文台鐘錶修復師',
+        genre: '星穹紀事 · 蒸氣星象',
+        themeColor: '#F59E0B',
+        palette: [
+          { name: '星砂琥珀', hex: '#F59E0B' },
+          { name: '夜幕深藍', hex: '#1E293B' },
+          { name: '黃銅齒輪', hex: '#B45309' },
+          { name: '月光銀白', hex: '#F8FAFC' }
+        ],
+        quote: '齒輪一旦咬合，就沒有回頭的餘地；但只要找到那顆遺失的星砂發條，停滯的時間總會再次轉動。',
+        tagline: '任職於新星港市高塔「星晷天文台」的年輕技師，能聽見古老機械殘留的記憶頻率，在齒輪與星象交織的邊界守護失落的時光契約。',
+        tags: ['鐘錶修復師', '星象共鳴', '外冷內熱', '重度茶控', '新星港市'],
+        svgType: 'astrolabe',
+        customImage: '',
+        basicInfo: {
+          age: '19 歲',
+          birthday: '11 月 14 日（天蠍座）',
+          height: '161 cm',
+          species: '人類（星象共鳴體質）',
+          faction: '星晷天文台 · 鐘錶修復課',
+          signatureItem: '黃銅單片測微鏡、無針星砂懷錶',
+          likes: '伯爵紅茶、雨夜齒輪聲、舊書頁味',
+          dislikes: '不守時的人、生鏽未上油的機械、濃霧天'
+        },
+        appearance: '及腰的銀灰色長髮以黃銅星盤髮簪半束起，右眼常佩戴可調焦單片測微鏡。身著深藍高領短披風與多口袋工裝圍裙，袖口總沾著潤滑油與星砂微塵。',
+        backstory: '自幼在祖父經營的鐘錶鋪長大，十歲那年因流星雨意外獲得「聆聽機械殘響」的能力。祖父失蹤後，她帶著一只停在 11:59 的無針懷錶進入星晷天文台，一邊修復古董時計，一邊尋找讓懷錶重新走動的線索。',
+        stats: { combat: 38, intellect: 92, social: 58, agility: 74, spirit: 88, luck: 65 },
+        personalityBars: [
+          { left: '理性沉著', right: '感性衝動', value: 24 },
+          { left: '獨處專注', right: '群體社交', value: 32 },
+          { left: '謹慎守序', right: '隨興冒險', value: 28 }
+        ],
+        timeline: [
+          {
+            year: '星曆 102 年（10歲）',
+            era: 'origin',
+            title: '流星雨夜的「星砂共鳴」',
+            summary: '在鐘錶鋪閣樓目睹流星雨，意外觸發體內星象共鳴，首次聽見古董座鐘發出的低語。',
+            impact: '覺醒「機械記憶聽覺」天賦，右眼對微光極度敏感。'
+          },
+          {
+            year: '星曆 107 年（15歲）',
+            era: 'turning',
+            title: '祖父不告而別與停擺的懷錶',
+            summary: '祖父留下「前往天頂」便條後失蹤，工作台上只剩一只沒有指針、內部封存星砂的黃銅懷錶。',
+            impact: '決心考入星晷天文台修復課，追查時間封印之謎。'
+          },
+          {
+            year: '星曆 110 年（18歲）',
+            era: 'turning',
+            title: '修復「永夜大鐘樓」核心擒縱輪',
+            summary: '在暴風雪夜獨自攀上中央鐘樓，憑聽音辨位重組碎裂的星晶擒縱輪，化解全城時間錯亂。',
+            impact: '獲頒「首席見習修復師」徽章，名震機械公會。'
+          },
+          {
+            year: '星曆 111 年（19歲·現在）',
+            era: 'recent',
+            title: '解密第七號星軌圖譜',
+            summary: '在修復邊境星象儀時，發現其刻痕與祖父懷錶齒輪頻率吻合，並與多位港市角色捲入星軌異變。',
+            impact: '正與搭檔展開跨區調查行動。'
+          }
+        ],
+        relationships: [
+          { target: '夜凪 蒼真', targetId: 'oc-soma', relation: '調查搭檔', affinity: 86, note: '總在夜晚巡邏時替她擋下危險，與她共同追查星軌異變。' },
+          { target: '艾莉絲·維爾德', targetId: 'oc-iris', relation: '星象盟友', affinity: 84, note: '擅長星圖推演與靈植調配，兩人常在觀星台討論古籍。' }
+        ],
+        trivia: [
+          { q: '日常小動作', a: '思考遇到瓶頸時，會無意識用拇指與食指轉動胸前黃銅單片鏡，發出清脆「喀嗒」聲。' },
+          { q: '泡茶的時間執著', a: '泡伯爵紅茶必須用沙漏精準計時 2 分 45 秒，多一秒都會皺眉。' }
+        ]
+      },
+      {
+        id: 'oc-kaelen',
+        archiveNo: 'OC-002',
+        name: 'Kaelen Vance（凱倫·凡斯）',
+        alias: 'Kaelen Vance / 境界線の掃き屋',
+        roleTitle: '第七區邊境義體清道夫',
+        genre: '星穹紀事 · 廢土義體',
+        themeColor: '#06B6D4',
+        palette: [
+          { name: '電漿霓虹青', hex: '#06B6D4' },
+          { name: '碳纖維黑', hex: '#0F172A' },
+          { name: '警示橘紅', hex: '#F97316' },
+          { name: '鈦合金灰', hex: '#94A3B8' }
+        ],
+        quote: '在第七區的酸雨裡，記憶比義體更容易生鏽。你付得起晶片價格，我就幫你把靈魂從廢鐵堆裡撈回來。',
+        tagline: '遊走於高牆與荒漠廢土之間的自由義體技師兼賞金獵人，左臂搭載自改裝的多功能電磁拆解義肢。',
+        tags: ['義體改造師', '廢土獵人', '毒舌心軟', '重型機車', '第七區'],
+        svgType: 'cyber',
+        customImage: '',
+        basicInfo: {
+          age: '26 歲',
+          birthday: '04 月 09 日（牡羊座）',
+          height: '184 cm',
+          species: '改造人（神經義體化率 42%）',
+          faction: '第七區 · 藍弧維修站',
+          signatureItem: 'G-09 電弧焊槍、加密軍用記憶晶片匣',
+          likes: '合成黑咖啡、燃油機車引擎聲、深夜爵士樂',
+          dislikes: '企業監視無人機、劣質義體排斥、沙塵暴'
+        },
+        appearance: '俐落的炭黑色短髮帶著銀白挑染，左眉骨有舊傷疤。左臂為消光黑鈦合金軍規改裝義肢，關節透出幽藍冷光；常穿防酸雨飛行夾克。',
+        backstory: '曾是企業軍工研發部底層測試員，在邊境實驗事故中失去左臂與部分戰友。他帶著被列為機密的「幽靈神經核心」逃入第七區，靠回收報廢義體與承接高風險委託維生。',
+        stats: { combat: 88, intellect: 79, social: 48, agility: 85, spirit: 72, luck: 54 },
+        personalityBars: [
+          { left: '冷靜務實', right: '熱血衝動', value: 38 },
+          { left: '孤狼行動', right: '團隊協作', value: 22 },
+          { left: '玩世不恭', right: '嚴肅拘謹', value: 30 }
+        ],
+        timeline: [
+          {
+            year: '2089 年（19歲）',
+            era: 'origin',
+            title: '「白銀迴廊」實驗事故',
+            summary: '實驗小隊遭遇系統超載爆炸，凱倫為掩護隊友撤離炸斷左臂，隨後被企業以「陣亡」除名。',
+            impact: '安裝初代黑市機械義肢，對企業體制徹底幻滅。'
+          },
+          {
+            year: '2092 年（22歲）',
+            era: 'turning',
+            title: '建立第七區地下維修站「藍弧」',
+            summary: '在廢棄地鐵車廂搭建義體診所，免費為邊境貧民維護老舊維生義體。',
+            impact: '在第七區建立極高信譽，獲稱「藍弧清道夫」。'
+          },
+          {
+            year: '2096 年（26歲·現在）',
+            era: 'recent',
+            title: '破解「幽靈神經核心」殘留訊號',
+            summary: '左臂義肢頻繁接收到神秘加密頻率，似乎與當年事故及赫利俄斯實驗檔案有關。',
+            impact: '正改裝重型越野機車，準備深入危險區帶。'
+          }
+        ],
+        relationships: [
+          { target: '赫利俄斯 / 零號', targetId: 'oc-helios', relation: '宿敵 / 舊識', affinity: 32, note: '與昔日實驗核心有著複雜糾葛，彼此都在尋找真相。' },
+          { target: '夜凪 蒼真', targetId: 'oc-soma', relation: '黑市委託人', affinity: 70, note: '偶爾交換情報與零件的邊境夥伴。' }
+        ],
+        trivia: [
+          { q: '義肢隱藏小工具', a: '左臂小指關節內藏迷你螺絲起子與打火機，是他修零件與點菸的順手改裝。' },
+          { q: '反差萌嗜好', a: '維修站收養了三隻缺耳流浪機械貓，還替牠們做了太陽能充電窩。' }
+        ]
+      },
+      {
+        id: 'oc-akane',
+        archiveNo: 'OC-003',
+        name: '白露 緋音',
+        alias: 'Akane Shiratsuyu / しらつゆ あかね',
+        roleTitle: '忘川茶屋的半妖掌櫃',
+        genre: '星穹紀事 · 靈界茶肆',
+        themeColor: '#F43F5E',
+        palette: [
+          { name: '彼岸緋紅', hex: '#F43F5E' },
+          { name: '墨染漆黑', hex: '#18181B' },
+          { name: '金箔茶湯', hex: '#EAB308' },
+          { name: '白露和紙', hex: '#FFF1F2' }
+        ],
+        quote: '人間苦短，妖世漫長。既然迷路踏進了這間茶屋，不如先飲盡這盞彼岸露，再決定要忘卻還是銘記吧。',
+        tagline: '經營著佇立於現世與常世交界「黃昏坂」的神秘茶屋，以一壺能映照執念的靈茶接待迷途旅人與百鬼夜行眾。',
+        tags: ['半妖掌櫃', '靈茶師', '溫柔腹黑', '黃昏坂', '彼岸花'],
+        svgType: 'kitsune',
+        customImage: '',
+        basicInfo: {
+          age: '外表 22 歲（實際約 180 歲）',
+          birthday: '09 月 23 日（秋分之日）',
+          height: '166 cm',
+          species: '半妖（人類與赤狐妖血統）',
+          faction: '黃昏坂 · 忘川茶屋',
+          signatureItem: '緋紅摺扇、赤漆茶筅、彼岸花髮釵',
+          likes: '紅豆大福、秋夜賞月、聽旅人講故事',
+          dislikes: '梅雨季潮濕、粗魯破壞茶具、苦瓜'
+        },
+        appearance: '烏黑長髮在髮尾漸變為緋紅，頭頂有一對平時以幻術隱藏的赤狐耳。身著金線彼岸花紋樣暗紅振袖，眼角點著朱砂紅妝。',
+        backstory: '父親是茶道名家，母親則是守護山林的赤狐大妖。父母隱居後，緋音接手位於陰陽交界處的「忘川茶屋」，只要旅人講出真實過往作為茶資，便能在此獲得一夜安寧。',
+        stats: { combat: 68, intellect: 86, social: 95, agility: 78, spirit: 94, luck: 81 },
+        personalityBars: [
+          { left: '溫婉從容', right: '急躁直率', value: 18 },
+          { left: '深藏不露', right: '坦率直白', value: 25 },
+          { left: '重情念舊', right: '果斷割捨', value: 20 }
+        ],
+        timeline: [
+          {
+            year: '明治末年（約 40 歲）',
+            era: 'origin',
+            title: '習得「靈葉煎茶術」',
+            summary: '隨父母隱居深山期間，學會將靈力融入山泉與茶葉，能透過茶湯波紋窺見飲茶者的心結。',
+            impact: '奠定日後「以茶渡心」的修行之道。'
+          },
+          {
+            year: '大正七年（約 110 歲）',
+            era: 'turning',
+            title: '「忘川茶屋」正式開張',
+            summary: '在逢魔時刻石階盡頭點亮赤紅燈籠，訂下茶屋內收起兵刃與惡意的規矩。',
+            impact: '成為人界與靈界少數的中立緩衝地帶。'
+          },
+          {
+            year: '現今（180 歲·現在）',
+            era: 'recent',
+            title: '接待帶著星砂懷錶的迷途者',
+            summary: '在霧氣瀰漫的黃昏迎來來自星晷天文台的訪客，交換了關於時間與靈魂的秘密。',
+            impact: '開始關注星軌與靈界結界的交會現象。'
+          }
+        ],
+        relationships: [
+          { target: '艾莉絲·維爾德', targetId: 'oc-iris', relation: '靈植茶伴', affinity: 88, note: '常向艾莉絲採購罕見靈草入茶，兩人對自然法則有深刻共鳴。' },
+          { target: '赫利俄斯 / 零號', targetId: 'oc-helios', relation: '神秘過客', affinity: 55, note: '曾於深夜造訪茶屋卻滴水未沾的異質存在，令緋音頗為在意。' }
+        ],
+        trivia: [
+          { q: '心情好壞的指標', a: '吃到美味的和菓子時，隱藏在和服下的狐狸尾巴會忍不住輕輕搖晃。' },
+          { q: '酒量意外地差', a: '喝下一小杯烈酒就會解除幻術，頂著狐耳趴在櫃檯說夢話。' }
+        ]
+      },
+      {
+        id: 'oc-soma',
+        archiveNo: 'OC-004',
+        name: '夜凪 蒼真',
+        alias: 'Soma Yonagi / よなぎ そうま',
+        roleTitle: '星港巡夜人與共鳴劍士',
+        genre: '星穹紀事 · 都市夜巡',
+        themeColor: '#38BDF8',
+        palette: [
+          { name: '冰川湛藍', hex: '#38BDF8' },
+          { name: '深海夜航', hex: '#0C192C' },
+          { name: '星銀刀鋒', hex: '#E2E8F0' },
+          { name: '潮汐青綠', hex: '#2DD4BF' }
+        ],
+        quote: '黑夜之所以讓人害怕，是因為沒人願意在潮落之前守住燈塔；只要刀還在手裡，我就不會讓港市沉沒。',
+        tagline: '守護新星港市夜間治安的獨立巡夜人，持有一把能引導星潮能量的折疊長刀，沉默寡言卻總在危急時刻現身。',
+        tags: ['巡夜劍士', '潮汐共鳴', '沉默可靠', '守望者', '新星港市'],
+        svgType: 'astrolabe',
+        customImage: '',
+        basicInfo: {
+          age: '24 歲',
+          birthday: '06 月 18 日（雙子座）',
+          height: '178 cm',
+          species: '人類（潮汐共鳴適性者）',
+          faction: '新星港市 · 夜巡守望團',
+          signatureItem: '星潮折疊刀「海鳴」、夜巡銅哨',
+          likes: '清晨海風、烤飯糰、安靜的港灣碼頭',
+          dislikes: '失控的能源暴走、無意義的爭吵、喧鬧派對'
+        },
+        appearance: '深藍近黑的短髮微遮額頭，眼神清冷如冬夜海面。身著防風深海藍長大衣與俐落戰術手套，腰間佩有泛著淡藍微光的星潮長刀。',
+        backstory: '出身沿海守望世家，在一次港灣星潮暴動中失去兄長。此後他接下夜巡職責，在星見 栞調查星軌異常時多次提供武力與情報支援，是港市地下與地上皆信賴的守夜人。',
+        stats: { combat: 91, intellect: 76, social: 62, agility: 89, spirit: 80, luck: 69 },
+        personalityBars: [
+          { left: '寡言克制', right: '健談外向', value: 26 },
+          { left: '守護優先', right: '獨善其身', value: 22 },
+          { left: '穩重踏實', right: '即興跳脫', value: 25 }
+        ],
+        timeline: [
+          {
+            year: '星曆 104 年（17歲）',
+            era: 'origin',
+            title: '港灣星潮暴動與兄長之志',
+            summary: '年少時目睹星潮能量失控，兄長為疏散居民留下「守住燈塔」的遺言。',
+            impact: '習得星潮導引劍術，立志守護港市安寧。'
+          },
+          {
+            year: '星曆 109 年（22歲）',
+            era: 'turning',
+            title: '獨守第三防波堤結界',
+            summary: '在連續七十二小時的風暴中擊退闖入港區的失控機甲，保住核心供能站。',
+            impact: '獲封「港灣夜刃」，成為夜巡團核心戰力。'
+          },
+          {
+            year: '星曆 111 年（24歲·現在）',
+            era: 'recent',
+            title: '與星見 栞聯手追查星軌異變',
+            summary: '發現近期星潮紊亂與第七號星軌圖譜高度相關，決定與栞並肩調查幕後黑手。',
+            impact: '逐步揭開星穹紀事核心謎團。'
+          }
+        ],
+        relationships: [
+          { target: '星見 栞', targetId: 'oc-shiori', relation: '調查搭檔', affinity: 86, note: '負責在危險現場掩護栞，對她精準的機械直覺十分信任。' },
+          { target: 'Kaelen Vance', targetId: 'oc-kaelen', relation: '邊境夥伴', affinity: 70, note: '在第七區邊界常有情報與裝備往來，默契十足。' }
+        ],
+        trivia: [
+          { q: '路痴屬性', a: '在海港與高塔間認路極準，但一旦走進錯綜複雜的室內商場或迷宮就會迷路。' },
+          { q: '隨身點心', a: '夜巡大衣口袋裡總是放著兩顆海苔飯糰，餓了就靠在欄杆旁吃。' }
+        ]
+      },
+      {
+        id: 'oc-iris',
+        archiveNo: 'OC-005',
+        name: '艾莉絲·維爾德',
+        alias: 'Iris Verde / イリス・ヴェルデ',
+        roleTitle: '星語植物學家與靈草調配師',
+        genre: '星穹紀事 · 生態星象',
+        themeColor: '#10B981',
+        palette: [
+          { name: '星芽翠綠', hex: '#10B981' },
+          { name: '苔原深綠', hex: '#064E3B' },
+          { name: '晨露金黃', hex: '#FDE047' },
+          { name: '植研象牙', hex: '#ECFDF5' }
+        ],
+        quote: '每一株在星光下發芽的植物，都記得大地曾經呼吸的節奏；只要傾聽，連荒蕪也能長出希望。',
+        tagline: '研究受星象能量影響而變異的「星語植物」學者，溫室裡種滿能治癒魔力反噬與淨化靈氣的珍稀草木。',
+        tags: ['植物學者', '靈草調配', '溫柔治癒', '星語溫室', '博物誌'],
+        svgType: 'alchemy',
+        customImage: '',
+        basicInfo: {
+          age: '21 歲',
+          birthday: '05 月 07 日（金牛座）',
+          height: '164 cm',
+          species: '人類（自然星靈親和體質）',
+          faction: '星穹植物研究所 · 玻璃溫室',
+          signatureItem: '青銅採集剪、星露草本圖鑑',
+          likes: '陽光灑落的玻璃溫室、花草茶、繪製植物標本',
+          dislikes: '任意砍伐森林、化學污染、熬夜不睡覺'
+        },
+        appearance: '柔順的翡翠綠長髮編成側麻花辮，綴有會發出微光的星鈴草花苞。常穿米白亞麻襯衫、草木染圍裙與輕便皮靴。',
+        backstory: '自小在植物學家長大，發現某些高山與遺跡植物會在特定星象下綻放並釋放淨化能量。她致力於培育抗污染的星語植物，並為受傷的旅人與半妖調配溫和的草本藥劑。',
+        stats: { combat: 44, intellect: 89, social: 85, agility: 68, spirit: 92, luck: 78 },
+        personalityBars: [
+          { left: '溫和包容', right: '銳利強勢', value: 20 },
+          { left: '細膩觀察', right: '粗枝大葉', value: 22 },
+          { left: '療癒助人', right: '冷眼旁觀', value: 18 }
+        ],
+        timeline: [
+          {
+            year: '星曆 103 年（13歲）',
+            era: 'origin',
+            title: '在廢棄溫室喚醒「月光鈴蘭」',
+            summary: '憑著細心照料與星光導引，讓枯萎數十年的月光鈴蘭重新開花。',
+            impact: '確立一生投入星語植物研究的志向。'
+          },
+          {
+            year: '星曆 108 年（18歲）',
+            era: 'turning',
+            title: '發表《星象共鳴植物誌》',
+            summary: '整理出二十四種能穩定能量波動的草本配方，協助多個聚落度過能源異常期。',
+            impact: '成為年輕一代備受敬重的植物研究員。'
+          },
+          {
+            year: '星曆 111 年（21歲·現在）',
+            era: 'recent',
+            title: '培育能感應星軌波動的「星脈藤」',
+            summary: '發現溫室中的星脈藤對第七號星軌產生強烈反應，正與栞與緋音交流情報。',
+            impact: '成為串聯各方情報的重要樞紐。'
+          }
+        ],
+        relationships: [
+          { target: '星見 栞', targetId: 'oc-shiori', relation: '星象盟友', affinity: 84, note: '常與栞分享星象觀測與古籍線索，是彼此信賴的朋友。' },
+          { target: '白露 緋音', targetId: 'oc-akane', relation: '靈植茶伴', affinity: 88, note: '經常為忘川茶屋提供稀有靈草，兩人喝茶聊天總能忘記時間。' }
+        ],
+        trivia: [
+          { q: '植物命名癖', a: '會幫溫室裡每一盆特別的植物取名字，甚至會跟牠們報告今天的天氣。' },
+          { q: '隨身糖果', a: '口袋裡常備薄荷蜂蜜糖，分給大家提神或安撫緊張情緒。' }
+        ]
+      },
+      {
+        id: 'oc-helios',
+        archiveNo: 'OC-006',
+        name: '赫利俄斯 / 零號',
+        alias: 'Helios // ZERO-0',
+        roleTitle: '星穹遺構的自律觀測者',
+        genre: '星穹紀事 · 禁忌星核',
+        themeColor: '#A855F7',
+        palette: [
+          { name: '星雲幻紫', hex: '#A855F7' },
+          { name: '深空曜黑', hex: '#090714' },
+          { name: '星核蒼金', hex: '#FACC15' },
+          { name: '光譜銀紫', hex: '#E9D5FF' }
+        ],
+        quote: '觀測者不該干涉因果……但當星軌偏離原點太遠，我選擇成為那個改寫參數的例外。',
+        tagline: '從古老星穹遺構中甦醒的神秘存在，兼具精密推演能力與未知星核能量，正以自己的方式尋找「失落的原點」。',
+        tags: ['星穹觀測者', '神秘核心', '冷靜深沉', '禁忌之謎', '零號'],
+        svgType: 'alchemy',
+        customImage: '',
+        basicInfo: {
+          age: '外觀 23 歲（核心紀錄未知）',
+          birthday: '未知（星軌紀錄：00:00）',
+          height: '181 cm',
+          species: '星核共鳴體（詳細構成未明）',
+          faction: '未知 · 遺構觀測者',
+          signatureItem: '懸浮星核羅盤、殘缺的星穹石板',
+          likes: '無雜訊的星夜、古老文字拓本、觀察人類的抉擇',
+          dislikes: '被強行拆解研究、失控的能量洪流、虛假承諾'
+        },
+        appearance: '銀紫交錯的長髮自然垂落，雙眸如深邃星雲般流轉著紫金微光。身著深空黑與暗紫星紋交織的高領長袍，行止間帶著超然卻危險的氣息。',
+        backstory: '在「白銀迴廊」與星軌異變的交會處甦醒的神秘個體，對許多現代事物感到陌生，卻對古老星穹紀事的真相瞭若指掌。他的出現讓 Kaelen、緋音與星見 栞的命運線逐漸交纏。',
+        stats: { combat: 87, intellect: 96, social: 45, agility: 83, spirit: 97, luck: 60 },
+        personalityBars: [
+          { left: '超然冷靜', right: '情感波瀾', value: 20 },
+          { left: '神秘莫測', right: '坦蕩直接', value: 16 },
+          { left: '審慎推演', right: '衝動行事', value: 22 }
+        ],
+        timeline: [
+          {
+            year: '紀元前殘卷',
+            era: 'origin',
+            title: '星穹觀測核心的诞生',
+            summary: '在古老星象儀核心中沉睡，負責記錄星軌運轉與能量平衡。',
+            impact: '擁有超越常人的星象推演與能量感知能力。'
+          },
+          {
+            year: '2089 年事故夜',
+            era: 'turning',
+            title: '微弱訊號的初次外洩',
+            summary: '受外部實驗衝擊影響，部分核心碎片流落外界，與 Kaelen 的經歷產生隱秘連結。',
+            impact: '埋下日後追尋失落碎片的伏筆。'
+          },
+          {
+            year: '星曆 111 年（現在）',
+            era: 'recent',
+            title: '現身新星港市周邊',
+            summary: '隨著第七號星軌圖譜被觸動，零號正式在港市與黃昏坂現身，開始親自介入因果。',
+            impact: '成為推動全體角色命運交會的關鍵變數。'
+          }
+        ],
+        relationships: [
+          { target: 'Kaelen Vance', targetId: 'oc-kaelen', relation: '宿敵 / 舊識', affinity: 32, note: '與 Kaelen 持有的神經核心存在深層共鳴，彼此立場充滿張力。' },
+          { target: '白露 緋音', targetId: 'oc-akane', relation: '神秘過客', affinity: 55, note: '曾在忘川茶屋短暫駐足，對靈界法則抱有高度興趣。' }
+        ],
+        trivia: [
+          { q: '對地球食物的反應', a: '第一次吃到熱騰騰的紅豆大福時，在腦中計算了足足十秒才給出「甜度參數極高但令人不排斥」的評價。' },
+          { q: '星核微光', a: '情緒波動或進行高強度星象推演時，眼底與衣襬星紋會浮現淡紫金光點。' }
+        ]
+      }
+    ];
+
+    /**
+     * 預設雙向角色關聯資料庫（支援 A -> B 與 B -> A 雙向視角）
+     * type: 'ally' (友好信賴) | 'partner' (合作/搭檔) | 'rival' (對立/警戒) | 'secret' (過去淵源/秘密)
+     */
+    const INITIAL_RELATIONS = [
+      {
+        id: 'rel-1',
+        sourceId: 'oc-shiori',
+        targetId: 'oc-soma',
+        type: 'partner',
+        labelAtoB: '可靠的夜巡搭檔',
+        labelBtoA: '需要照應的修復師',
+        noteAtoB: '總能在夜晚最危險的時刻出現，用星潮長刀替她擋下突發威脅，是調查星軌時最安心的後盾。',
+        noteBtoA: '對機械與星象有驚人的直覺，但常常為了修錶忘記吃飯與休息，得時常提醒她注意安全。',
+        event: '夜巡星潮暴動與第七號星軌調查'
+      },
+      {
+        id: 'rel-2',
+        sourceId: 'oc-shiori',
+        targetId: 'oc-iris',
+        type: 'ally',
+        labelAtoB: '星象與古籍盟友',
+        labelBtoA: '溫柔的星象夥伴',
+        noteAtoB: '艾莉絲對星語植物的觀察能補充星象圖譜的空白，兩人在觀星台交流時總能激發新靈感。',
+        noteBtoA: '栞雖然外表冷靜，但談起鐘錶與星砂時會閃閃發光，是很值得信賴的知心好友。',
+        event: '星脈藤共鳴觀測紀錄'
+      },
+      {
+        id: 'rel-3',
+        sourceId: 'oc-kaelen',
+        targetId: 'oc-helios',
+        type: 'rival',
+        labelAtoB: '危險的謎團核心',
+        labelBtoA: '攜帶殘響的變數',
+        noteAtoB: '零號身上散發的能量與當年「白銀迴廊」事故高度相似，在真相明朗前絕不能掉以輕心。',
+        noteBtoA: 'Kaelen 持有的神經核心記錄著過去的碎片，他的行動正在改變原本預期的觀測軌跡。',
+        event: '2089 年白銀迴廊殘響事件'
+      },
+      {
+        id: 'rel-4',
+        sourceId: 'oc-kaelen',
+        targetId: 'oc-soma',
+        type: 'partner',
+        labelAtoB: '港市邊界聯絡人',
+        labelBtoA: '第七區可靠技師',
+        noteAtoB: '少數在港市治安與邊境地帶都保有原則的人，偶爾交換零件與情報相當乾脆。',
+        noteBtoA: '雖然嘴上嫌麻煩，但義體改裝與情報判斷都很精準，是邊界地帶少見能交託後背的對象。',
+        event: '第三防波堤與第七區邊境交界委託'
+      },
+      {
+        id: 'rel-5',
+        sourceId: 'oc-akane',
+        targetId: 'oc-iris',
+        type: 'ally',
+        labelAtoB: '靈植茶伴',
+        labelBtoA: '親切的茶屋掌櫃',
+        noteAtoB: '艾莉絲培育的星語草木能讓靈茶的安神效果更上一層樓，是很合拍的忘年交。',
+        noteBtoA: '緋音掌櫃泡的茶總能撫平疲憊，聽她講述百年往事就像翻開一本溫暖的奇幻故事書。',
+        event: '黃昏坂忘川茶屋靈草茶會'
+      },
+      {
+        id: 'rel-6',
+        sourceId: 'oc-akane',
+        targetId: 'oc-helios',
+        type: 'secret',
+        labelAtoB: '造訪茶屋的異質客',
+        labelBtoA: '常世邊界的觀察者',
+        noteAtoB: '曾於深夜踏入忘川茶屋卻未飲茶的神秘存在，身上帶著古老星核的氣息，背後似乎藏著秘密。',
+        noteBtoA: '忘川茶屋處於現世與常世的夾縫，這名半妖掌櫃對靈魂與執念的理解超乎一般凡人。',
+        event: '逢魔時刻忘川茶屋夜訪'
+      },
+      {
+        id: 'rel-7',
+        sourceId: 'oc-shiori',
+        targetId: 'oc-helios',
+        type: 'secret',
+        labelAtoB: '星軌異變的謎題',
+        labelBtoA: '觸動星盤的修復者',
+        noteAtoB: '他的存在似乎與祖父遺留的無針懷錶有著某種看不見的因果牽連。',
+        noteBtoA: '她手中的黃銅懷錶頻率異常特殊，或許是解開星穹紀事關鍵的鑰匙之一。',
+        event: '第七號星軌圖譜共鳴'
+      }
+    ];
+
+    // ==================== 2. 狀態管理與雲端/本機持久化 ====================
+    const STORAGE_KEY_WORLD = 'astral_chronicles_world_v1';
+
+    let worldData = loadLocalWorldData();
+    let currentOcIndex = 0;
+    let currentEraFilter = 'all';
+    let searchKeyword = '';
+    let isCreatingNewOc = false;
+    let pendingConfirmAction = null;
+
+    // 管理員狀態（由 Supabase Auth session + oc_admins 驗證決定）
+    let currentUser = null;
+    let isVerifiedAdmin = false;
+
+    // 關聯星圖互動狀態
+    let networkViewMode = 'graph'; // 'graph' | 'matrix'
+    let focusedNodeId = null;
+    let selectedRelationId = INITIAL_RELATIONS[0].id;
+
+    function cloneDefaultWorld() {
+      return {
+        characters: JSON.parse(JSON.stringify(INITIAL_OCS)),
+        relations: JSON.parse(JSON.stringify(INITIAL_RELATIONS))
+      };
+    }
+
+    function loadLocalWorldData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WORLD);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+            return {
+              characters: parsed.characters,
+              relations: Array.isArray(parsed.relations) ? parsed.relations : []
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('讀取本機快取失敗，改用預設資料:', err);
+      }
+      return cloneDefaultWorld();
+    }
+
+    function saveLocalWorldData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WORLD, JSON.stringify(worldData));
+      } catch (err) {
+        console.warn('寫入 localStorage 失敗:', err);
+      }
+    }
+
+    function setCloudSyncBadge(state, labelText) {
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      dot.className = 'w-2 h-2 rounded-full';
+      if (state === 'synced') {
+        dot.classList.add('bg-emerald-400');
+      } else if (state === 'syncing') {
+        dot.classList.add('bg-sky-400', 'animate-ping');
+      } else if (state === 'error') {
+        dot.classList.add('bg-rose-400');
+      } else {
+        dot.classList.add('bg-amber-400');
+      }
+      text.textContent = labelText;
+    }
+
+    /**
+     * 從 Supabase 雲端載入最新世界觀資料（公開唯讀）
+     */
+    async function loadWorldFromSupabase(showFeedback = false) {
+      if (!supabaseClient) {
+        setCloudSyncBadge('local', '本機預設模式');
+        if (showFeedback) showToast('尚未設定 Supabase 金鑰，目前使用本機資料');
+        return;
+      }
+
+      setCloudSyncBadge('syncing', '雲端同步中...');
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_ARCHIVE_TABLE)
+          .select('data, updated_at')
+          .eq('id', SUPABASE_ARCHIVE_ROW_ID)
+          .single();
+
+        if (error) {
+          console.warn('Supabase 讀取提示:', error.message);
+          setCloudSyncBadge('local', '雲端未初始化（本機快取）');
+          if (showFeedback) showToast('雲端尚無紀錄，目前顯示本機/預設資料');
+          return;
+        }
+
+        if (data?.data && Array.isArray(data.data.characters) && data.data.characters.length > 0) {
+          worldData = {
+            characters: data.data.characters,
+            relations: Array.isArray(data.data.relations) ? data.data.relations : []
+          };
+          saveLocalWorldData();
+          currentOcIndex = 0;
+          if (!worldData.relations.some(r => r.id === selectedRelationId)) {
+            selectedRelationId = worldData.relations[0]?.id || null;
+          }
+          renderCurrentOc();
+          renderNetworkSection();
+          setCloudSyncBadge('synced', 'Supabase 已同步');
+          if (showFeedback) showToast('☁️ 已從 Supabase 雲端同步最新檔案');
+        } else {
+          setCloudSyncBadge('local', '雲端資料為空（本機快取）');
+        }
+      } catch (err) {
+        console.error('雲端載入例外:', err);
+        setCloudSyncBadge('error', '雲端離線（本機快取）');
+        if (showFeedback) showToast('⚠️ 無法連線至 Supabase，已切換為本機資料');
+      }
+    }
+
+    /**
+     * 將目前世界觀資料儲存至 Supabase（僅限已驗證管理員）
+     */
+    async function persistWorldData() {
+      saveLocalWorldData();
+
+      if (!supabaseClient) {
+        setCloudSyncBadge('local', '本機已儲存');
+        return true;
+      }
+
+      if (!isVerifiedAdmin) {
+        showToast('🔒 僅限已登入之管理員可寫入雲端資料庫');
+        return false;
+      }
+
+      setCloudSyncBadge('syncing', '儲存至雲端...');
+      try {
+        const payload = {
+          id: SUPABASE_ARCHIVE_ROW_ID,
+          data: {
+            characters: worldData.characters,
+            relations: worldData.relations
+          },
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await supabaseClient
+          .from(SUPABASE_ARCHIVE_TABLE)
+          .upsert(payload, { onConflict: 'id' });
+
+        if (error) {
+          console.error('Supabase 儲存失敗:', error);
+          setCloudSyncBadge('error', '雲端寫入被拒');
+          showToast(`❌ 雲端儲存失敗：${error.message}`);
+          return false;
+        }
+
+        setCloudSyncBadge('synced', 'Supabase 已同步');
+        return true;
+      } catch (err) {
+        console.error('Supabase 寫入例外:', err);
+        setCloudSyncBadge('error', '雲端連線異常');
+        showToast('❌ 寫入 Supabase 時發生網路錯誤');
+        return false;
+      }
+    }
+
+    /**
+     * 檢查目前登入使用者是否列於 oc_admins 管理員白名單中
+     */
+    async function verifyAdminMembership(user) {
+      if (!user) return false;
+      if (!supabaseClient) return false;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_ADMIN_TABLE)
+          .select('user_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (error) {
+          console.warn('查詢 oc_admins 白名單失敗:', error.message);
+          return false;
+        }
+        return Boolean(data && data.user_id === user.id);
+      } catch (err) {
+        console.error('驗證管理員身分例外:', err);
+        return false;
+      }
+    }
+
+    /**
+     * 同步管理員 UI 顯示狀態（未登入或非白名單時嚴格隱藏編輯/新增/匯入/刪除/上傳）
+     */
+    function syncAdminUIState() {
+      const canEdit = Boolean(currentUser && isVerifiedAdmin);
+      const guestBadge = document.getElementById('guest-mode-badge');
+      const adminBadge = document.getElementById('admin-mode-badge');
+      const adminEmailLabel = document.getElementById('admin-email-label');
+      const btnOpenLogin = document.getElementById('btn-open-login');
+      const adminToolbarGroup = document.getElementById('admin-toolbar-group');
+      const portraitAdminControls = document.getElementById('portrait-admin-controls');
+
+      if (canEdit) {
+        guestBadge.classList.add('hidden');
+        adminBadge.classList.remove('hidden');
+        adminBadge.classList.add('inline-flex');
+        adminEmailLabel.textContent = `管理員：${currentUser.email || '已驗證'}`;
+        btnOpenLogin.classList.add('hidden');
+
+        adminToolbarGroup.classList.remove('hidden');
+        adminToolbarGroup.classList.add('flex');
+
+        portraitAdminControls.classList.remove('hidden');
+        portraitAdminControls.classList.add('flex');
+      } else {
+        guestBadge.classList.remove('hidden');
+        adminBadge.classList.add('hidden');
+        adminBadge.classList.remove('inline-flex');
+        btnOpenLogin.classList.remove('hidden');
+
+        adminToolbarGroup.classList.add('hidden');
+        adminToolbarGroup.classList.remove('flex');
+
+        portraitAdminControls.classList.add('hidden');
+        portraitAdminControls.classList.remove('flex');
+      }
+    }
+
+    function requireAdminPermission() {
+      if (!currentUser || !isVerifiedAdmin) {
+        showToast('🔒 此操作僅限已驗證管理員執行，請先登入');
+        openLoginModal();
+        return false;
+      }
+      return true;
+    }
+
+    // ==================== 3. Toast 與確認視窗工具 ====================
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`已複製色碼：${text}`);
+      } catch (err) {
+        showToast(`色碼：${text}`);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    const confirmModal = document.getElementById('confirm-modal');
+    const confirmModalTitle = document.getElementById('confirm-modal-title');
+    const confirmModalDesc = document.getElementById('confirm-modal-desc');
+    const btnConfirmCancel = document.getElementById('btn-confirm-cancel');
+    const btnConfirmProceed = document.getElementById('btn-confirm-proceed');
+
+    function openConfirmDialog(title, desc, onConfirm) {
+      confirmModalTitle.textContent = title;
+      confirmModalDesc.textContent = desc;
+      pendingConfirmAction = onConfirm;
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    }
+
+    function closeConfirmDialog() {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    btnConfirmCancel.addEventListener('click', closeConfirmDialog);
+    btnConfirmProceed.addEventListener('click', async () => {
+      const fn = pendingConfirmAction;
+      closeConfirmDialog();
+      if (typeof fn === 'function') {
+        await fn();
+      }
+    });
+
+    // ==================== 4. 角色專屬 SVG 紋章立繪與六維能力雷達圖 ====================
+    function generatePortraitSvg(oc) {
+      const color = oc.themeColor || '#F59E0B';
+      if (oc.svgType === 'cyber') {
+        return `
+          <svg viewBox="0 0 300 320" class="w-full h-full max-h-[300px]" aria-hidden="true">
+            <defs>
+              <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${color}" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <circle cx="150" cy="155" r="122" fill="none" stroke="${color}" stroke-width="1.2" stroke-dasharray="12 6 3 6" opacity="0.5"/>
+            <polygon points="150,42 246,98 246,212 150,268 54,212 54,98" fill="rgba(15,23,42,0.75)" stroke="url(#cyberGrad)" stroke-width="2.5"/>
+            <path d="M115,125 L150,95 L185,125 L178,175 L150,192 L122,175 Z" fill="none" stroke="${color}" stroke-width="2"/>
+            <circle cx="150" cy="142" r="18" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>
+            <circle cx="150" cy="142" r="6" fill="${color}"/>
+            <path d="M78,225 L110,188 L190,188 L222,225" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="150" y="296" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">UNIT // ${oc.archiveNo}</text>
+          </svg>
+        `;
+      }
+
+      if (oc.svgType === 'kitsune') {
+        return `
+          <svg viewBox="0 0 300 320" class="w-full h-full max-h-[300px]" aria-hidden="true">
+            <defs>
+              <radialGradient id="kitsuneGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="150" cy="155" r="125" fill="url(#kitsuneGlow)"/>
+            <circle cx="150" cy="145" r="88" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.65"/>
+            <path d="M98,95 L122,126 L150,118 L178,126 L202,95 L194,158 L150,206 L106,158 Z" fill="rgba(24,24,27,0.8)" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="150" cy="144" r="7" fill="${color}"/>
+            <path d="M124,158 Q135,152 142,160" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M176,158 Q165,152 158,160" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+            <text x="150" y="296" text-anchor="middle" fill="${color}" font-family="Noto Serif TC, serif" font-size="12" letter-spacing="4">忘川茶屋 · 狐火印</text>
+          </svg>
+        `;
+      }
+
+      if (oc.svgType === 'alchemy') {
+        return `
+          <svg viewBox="0 0 300 320" class="w-full h-full max-h-[300px]" aria-hidden="true">
+            <defs>
+              <radialGradient id="alchemyGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="150" cy="155" r="125" fill="url(#alchemyGlow)"/>
+            <circle cx="150" cy="155" r="108" fill="none" stroke="${color}" stroke-width="1.7" opacity="0.8"/>
+            <polygon points="150,58 232,202 68,202" fill="none" stroke="${color}" stroke-width="1.7"/>
+            <polygon points="150,252 232,108 68,108" fill="${color}" fill-opacity="0.12" stroke="#E9D5FF" stroke-width="1.3"/>
+            <circle cx="150" cy="155" r="14" fill="rgba(15,23,42,0.85)" stroke="#FACC15" stroke-width="1.6"/>
+            <circle cx="150" cy="155" r="5" fill="${color}"/>
+            <text x="150" y="296" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">ASTRAL CORE // ${oc.archiveNo}</text>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 300 320" class="w-full h-full max-h-[300px]" aria-hidden="true">
+          <defs>
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="150" cy="155" r="125" fill="url(#starGlow)"/>
+          <circle cx="150" cy="155" r="112" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.7"/>
+          <circle cx="150" cy="155" r="95" fill="none" stroke="#E2E8F0" stroke-width="0.9" stroke-dasharray="3 5" opacity="0.55"/>
+          <circle cx="150" cy="155" r="68" fill="rgba(14,17,26,0.75)" stroke="${color}" stroke-width="2"/>
+          <polygon points="150,62 172,133 243,155 172,177 150,248 128,177 57,155 128,133" fill="none" stroke="${color}" stroke-width="1.6" opacity="0.85"/>
+          <circle cx="150" cy="155" r="10" fill="${color}"/>
+          <line x1="150" y1="155" x2="150" y2="102" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="150" y1="155" x2="188" y2="142" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="150" y="296" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">ASTROLABE // ${oc.archiveNo}</text>
+        </svg>
+      `;
+    }
+
+    function renderRadarChart(stats, themeColor) {
+      const svg = document.getElementById('radar-chart-svg');
+      const cx = 160;
+      const cy = 145;
+      const maxRadius = 92;
+
+      const axes = [
+        { label: '戰鬥力', val: stats.combat ?? 50 },
+        { label: '智慧', val: stats.intellect ?? 50 },
+        { label: '社交', val: stats.social ?? 50 },
+        { label: '敏捷', val: stats.agility ?? 50 },
+        { label: '精神力', val: stats.spirit ?? 50 },
+        { label: '幸運', val: stats.luck ?? 50 }
+      ];
+
+      const total = axes.length;
+      const angleStep = (Math.PI * 2) / total;
+      const startAngle = -Math.PI / 2;
+
+      const getPoint = (index, ratio) => {
+        const angle = startAngle + index * angleStep;
+        return {
+          x: cx + maxRadius * ratio * Math.cos(angle),
+          y: cy + maxRadius * ratio * Math.sin(angle)
+        };
+      };
+
+      const levels = [0.25, 0.5, 0.75, 1];
+      const gridHtml = levels.map(lvl => {
+        const pts = axes.map((_, i) => {
+          const p = getPoint(i, lvl);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+      }).join('');
+
+      const axesHtml = axes.map((_, i) => {
+        const p = getPoint(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>`;
+      }).join('');
+
+      const dataPoints = axes.map((axis, i) => {
+        const clampedVal = Math.max(0, Math.min(100, Number(axis.val) || 0));
+        return getPoint(i, clampedVal / 100);
+      });
+      const polygonPointsStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const dataPolygonHtml = `<polygon points="${polygonPointsStr}" fill="${themeColor}" fill-opacity="0.28" stroke="${themeColor}" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+      const labelsHtml = axes.map((axis, i) => {
+        const dp = dataPoints[i];
+        const lp = getPoint(i, 1.24);
+        const val = Math.max(0, Math.min(100, Number(axis.val) || 0));
+        return `
+          <circle cx="${dp.x.toFixed(1)}" cy="${dp.y.toFixed(1)}" r="4" fill="${themeColor}" stroke="#0E111A" stroke-width="1.5"/>
+          <text x="${lp.x.toFixed(1)}" y="${(lp.y - 3).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="12" font-family="Noto Sans TC, sans-serif" font-weight="500">${axis.label}</text>
+          <text x="${lp.x.toFixed(1)}" y="${(lp.y + 12).toFixed(1)}" text-anchor="middle" fill="${themeColor}" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">${val}</text>
+        `;
+      }).join('');
+
+      svg.innerHTML = gridHtml + axesHtml + dataPolygonHtml + labelsHtml;
+    }
+
+    // ==================== 5. 渲染目前角色與生平時間線 ====================
+    function renderCurrentOc() {
+      const ocList = worldData.characters;
+      if (currentOcIndex >= ocList.length) {
+        currentOcIndex = Math.max(0, ocList.length - 1);
+      }
+      const oc = ocList[currentOcIndex];
+      if (!oc) return;
+
+      document.documentElement.style.setProperty('--accent-theme', oc.themeColor);
+      document.getElementById('oc-count-badge').textContent = `共 ${ocList.length} 名`;
+
+      // 渲染頂部多角色切換分頁
+      const kw = searchKeyword.trim().toLowerCase();
+      const filteredList = ocList
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!kw) return true;
+          return (
+            item.name.toLowerCase().includes(kw) ||
+            (item.alias || '').toLowerCase().includes(kw) ||
+            (item.roleTitle || '').toLowerCase().includes(kw) ||
+            (item.tags || []).some(t => t.toLowerCase().includes(kw))
+          );
+        });
+
+      const tabsEl = document.getElementById('oc-switcher-tabs');
+      if (filteredList.length === 0) {
+        tabsEl.innerHTML = `<span class="text-xs text-slate-400 py-1 px-2">找不到符合「${searchKeyword}」的角色</span>`;
+      } else {
+        tabsEl.innerHTML = filteredList.map(({ item, idx }) => {
+          const isActive = idx === currentOcIndex;
+          const numBadge = String(idx + 1).padStart(2, '0');
+          const shortName = item.name.split('（')[0];
+          return `
+            <button type="button" data-oc-idx="${idx}"
+              class="oc-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1.5 ${
+                isActive
+                  ? 'theme-bg text-slate-950 font-bold shadow-md'
+                  : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+              }">
+              <span class="font-mono text-[10px] px-1.5 py-0.2 rounded ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-white/10 text-slate-400'}">${numBadge}</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${isActive ? '#0E111A' : item.themeColor}"></span>
+              <span>${shortName}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.oc-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentOcIndex = Number(btn.getAttribute('data-oc-idx'));
+          currentEraFilter = 'all';
+          updateEraFilterButtons();
+          renderCurrentOc();
+        });
+      });
+
+      // Hero 區塊
+      document.getElementById('hero-archive-id').textContent = oc.archiveNo;
+      document.getElementById('hero-genre-badge').textContent = oc.genre;
+      document.getElementById('hero-role-title').textContent = oc.roleTitle;
+      document.getElementById('hero-name').textContent = oc.name;
+      document.getElementById('hero-alias').textContent = oc.alias;
+      document.getElementById('hero-quote').textContent = oc.quote;
+      document.getElementById('hero-tagline').textContent = oc.tagline;
+
+      const svgBox = document.getElementById('hero-svg-portrait');
+      const customImg = document.getElementById('hero-custom-image');
+      const btnResetPortrait = document.getElementById('btn-reset-portrait');
+      if (oc.customImage) {
+        customImg.src = oc.customImage;
+        customImg.classList.remove('hidden');
+        svgBox.classList.add('hidden');
+        btnResetPortrait.classList.remove('hidden');
+      } else {
+        svgBox.innerHTML = generatePortraitSvg(oc);
+        svgBox.classList.remove('hidden');
+        customImg.classList.add('hidden');
+        btnResetPortrait.classList.add('hidden');
+      }
+
+      // 色票卡
+      const paletteList = oc.palette && oc.palette.length ? oc.palette : [
+        { name: '主題色', hex: oc.themeColor },
+        { name: '星夜深藍', hex: '#0E111A' },
+        { name: '古籍暖金', hex: '#D4AF37' },
+        { name: '星光白', hex: '#F8FAFC' }
+      ];
+      document.getElementById('hero-color-palette').innerHTML = paletteList.map(swatch => `
+        <button type="button" data-hex="${swatch.hex}" class="swatch-btn group flex flex-col items-start p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 transition text-left cursor-pointer">
+          <span class="w-full h-5 rounded-md mb-1.5 border border-white/15 shadow-inner" style="background-color: ${swatch.hex}"></span>
+          <span class="text-[11px] text-slate-300 truncate w-full">${swatch.name}</span>
+          <span class="font-mono text-[10px] text-slate-400 group-hover:text-amber-300 transition">${swatch.hex}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyTextToClipboard(btn.getAttribute('data-hex')));
+      });
+
+      // 標籤
+      document.getElementById('hero-tags').innerHTML = (oc.tags || []).map(tag => `
+        <span class="px-3 py-1 rounded-lg text-xs font-medium bg-white/[0.06] text-slate-200 border border-white/10"># ${tag}</span>
+      `).join('');
+
+      // 基礎資料
+      const info = oc.basicInfo || {};
+      const basicFields = [
+        { label: '年齡 / 閱歷', val: info.age },
+        { label: '生日 / 星座', val: info.birthday },
+        { label: '身高體態', val: info.height },
+        { label: '種族 / 屬性', val: info.species },
+        { label: '所屬陣營', val: info.faction },
+        { label: '隨身重要物品', val: info.signatureItem },
+        { label: '喜好事物', val: info.likes },
+        { label: '討厭事物', val: info.dislikes }
+      ];
+      document.getElementById('profile-basic-grid').innerHTML = basicFields.map(item => `
+        <div class="p-3 rounded-2xl bg-slate-950/50 border border-white/[0.07]">
+          <div class="text-[11px] font-mono text-slate-400 mb-0.5">${item.label}</div>
+          <div class="text-sm font-medium text-slate-100">${item.val || '—'}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('profile-appearance').textContent = oc.appearance;
+      document.getElementById('profile-backstory').textContent = oc.backstory;
+
+      renderRadarChart(oc.stats || {}, oc.themeColor);
+
+      document.getElementById('personality-bars').innerHTML = (oc.personalityBars || []).map(bar => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>${bar.left}</span>
+            <span class="font-mono text-[11px] text-slate-400">${bar.value}% : ${100 - bar.value}%</span>
+            <span>${bar.right}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-white/10">
+            <div class="h-full rounded-full theme-bg transition-all duration-500" style="width: ${bar.value}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      renderTimeline(oc);
+
+      // 人際羈絆卡片（點擊可跳轉至對象角色）
+      document.getElementById('relationships-grid').innerHTML = (oc.relationships || []).map(rel => {
+        const linkedIdx = ocList.findIndex(c => c.id === rel.targetId || c.name.includes(rel.target));
+        return `
+          <div data-jump-idx="${linkedIdx}" class="rel-jump-card archive-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3 border border-white/10 hover:border-amber-400/40 transition ${linkedIdx >= 0 ? 'cursor-pointer' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <h4 class="font-serif font-bold text-base text-white">${rel.target}${linkedIdx >= 0 ? ' <span class="text-xs font-sans theme-text">↗</span>' : ''}</h4>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 theme-text border border-white/10">
+                  ${rel.relation}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${rel.note}</p>
+            </div>
+            <div class="pt-2 border-t border-white/10">
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+                <span>羈絆 / 信任指數</span>
+                <span class="theme-text font-bold">${rel.affinity}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                <div class="h-full rounded-full theme-bg" style="width: ${rel.affinity}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.rel-jump-card').forEach(card => {
+        const idx = Number(card.getAttribute('data-jump-idx'));
+        if (idx >= 0) {
+          card.addEventListener('click', () => {
+            currentOcIndex = idx;
+            currentEraFilter = 'all';
+            updateEraFilterButtons();
+            renderCurrentOc();
+            document.getElementById('section-hero').scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+      });
+
+      // 設定小彩蛋手風琴
+      const triviaContainer = document.getElementById('trivia-accordion');
+      triviaContainer.innerHTML = (oc.trivia || []).map((item, idx) => `
+        <div class="accordion-item archive-glass rounded-2xl border border-white/10 overflow-hidden ${idx === 0 ? 'open' : ''}">
+          <button type="button" class="accordion-trigger w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-white/[0.04] transition cursor-pointer">
+            <span class="text-sm font-medium text-amber-100 flex items-center gap-2">
+              <span class="font-mono text-xs theme-text">0${idx + 1}.</span>
+              <span>${item.q}</span>
+            </span>
+            <span class="accordion-chevron text-slate-400 text-xs transition-transform duration-200">▼</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-white/5">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          trigger.closest('.accordion-item').classList.toggle('open');
+        });
+      });
+    }
+
+    function renderTimeline(oc) {
+      const container = document.getElementById('timeline-container');
+      const eraMap = { origin: '童年與起源', turning: '轉折事件', recent: '近期動向' };
+      const filteredEvents = (oc.timeline || []).filter(ev => currentEraFilter === 'all' || ev.era === currentEraFilter);
+
+      if (filteredEvents.length === 0) {
+        container.innerHTML = `<div class="py-6 text-sm text-slate-400">此階段尚無紀錄事件。</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredEvents.map((ev, index) => `
+        <div class="relative group">
+          <span class="absolute -left-[33px] sm:-left-[49px] top-1.5 w-4 h-4 rounded-full bg-[#0E111A] border-[3px] theme-border shadow-md group-hover:scale-125 transition-transform"></span>
+          <div class="timeline-card rounded-2xl bg-slate-950/55 hover:bg-slate-950/80 border border-white/10 p-4 sm:p-5 transition cursor-pointer">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-white/10 theme-text">${ev.year}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 text-slate-400 border border-white/10">${eraMap[ev.era] || '重要記事'}</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 group-hover:text-amber-300 transition">點擊切換影響細節 ▾</span>
+            </div>
+            <h4 class="font-serif font-bold text-lg text-white mb-1.5">${ev.title}</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">${ev.summary}</p>
+            <div class="timeline-impact mt-3 pt-2.5 border-t border-white/10 flex items-start gap-2 text-xs text-amber-200/90 ${index === 0 ? '' : 'hidden'}">
+              <span class="shrink-0 font-mono px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/25">關鍵影響</span>
+              <span class="leading-relaxed">${ev.impact || '深刻影響了角色的性格與後續行動軌跡。'}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.timeline-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const el = card.querySelector('.timeline-impact');
+          if (el) el.classList.toggle('hidden');
+        });
+      });
+    }
+
+    function updateEraFilterButtons() {
+      document.querySelectorAll('.era-filter-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-era') === currentEraFilter;
+        btn.className = isMatch
+          ? 'era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium theme-bg text-slate-950 font-bold transition cursor-pointer'
+          : 'era-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer';
+      });
+    }
+
+    // ==================== 6. 群像角色關聯性星圖與 N×N 矩陣 ====================
+    const REL_TYPE_META = {
+      ally: { label: '友好信賴', color: '#34D399', dash: '' },
+      partner: { label: '合作 / 搭檔', color: '#38BDF8', dash: '' },
+      rival: { label: '對立 / 警戒', color: '#FB7185', dash: '6 4' },
+      secret: { label: '過去淵源 / 秘密', color: '#C084FC', dash: '3 4' }
+    };
+
+    function renderNetworkSection() {
+      const chars = worldData.characters;
+      const rels = worldData.relations.filter(
+        r => chars.some(c => c.id === r.sourceId) && chars.some(c => c.id === r.targetId)
+      );
+
+      const svg = document.getElementById('relation-network-svg');
+      const cx = 320;
+      const cy = 220;
+      const radius = Math.min(155, Math.max(115, 220 - chars.length * 4));
+
+      const nodePositions = {};
+      chars.forEach((c, idx) => {
+        const angle = -Math.PI / 2 + (idx * Math.PI * 2) / chars.length;
+        nodePositions[c.id] = {
+          x: cx + radius * Math.cos(angle),
+          y: cy + radius * Math.sin(angle),
+          char: c
+        };
+      });
+
+      // 繪製軌道環
+      let html = `
+        <circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6"/>
+      `;
+
+      // 繪製關係連線
+      rels.forEach(r => {
+        const p1 = nodePositions[r.sourceId];
+        const p2 = nodePositions[r.targetId];
+        if (!p1 || !p2) return;
+
+        const meta = REL_TYPE_META[r.type] || REL_TYPE_META.ally;
+        const isSelected = r.id === selectedRelationId;
+        const isRelatedToFocus = !focusedNodeId || r.sourceId === focusedNodeId || r.targetId === focusedNodeId;
+        const opacity = isRelatedToFocus ? (isSelected ? 1 : 0.72) : 0.14;
+        const strokeWidth = isSelected ? 3.5 : 2;
+
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+
+        html += `
+          <g class="rel-edge-group cursor-pointer" data-rel-id="${r.id}" style="opacity: ${opacity}; transition: opacity 0.25s ease;">
+            <line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"
+              stroke="${meta.color}" stroke-width="${strokeWidth}" stroke-dasharray="${meta.dash}"/>
+            <rect x="${(midX - 44).toFixed(1)}" y="${(midY - 11).toFixed(1)}" width="88" height="22" rx="11"
+              fill="#0E111A" stroke="${isSelected ? '#FDE68A' : meta.color}" stroke-width="${isSelected ? 1.8 : 1}"/>
+            <text x="${midX.toFixed(1)}" y="${(midY + 4).toFixed(1)}" text-anchor="middle"
+              fill="#F8FAFC" font-size="10.5" font-family="Noto Sans TC, sans-serif">${meta.label}</text>
+          </g>
+        `;
+      });
+
+      // 繪製角色節點
+      chars.forEach(c => {
+        const pos = nodePositions[c.id];
+        const isFocused = focusedNodeId === c.id;
+        const isDimmed = focusedNodeId && !isFocused && !rels.some(
+          r => (r.sourceId === focusedNodeId && r.targetId === c.id) || (r.targetId === focusedNodeId && r.sourceId === c.id)
+        );
+        const shortName = c.name.split('（')[0];
+
+        html += `
+          <g class="rel-node-group cursor-pointer" data-node-id="${c.id}" style="opacity: ${isDimmed ? 0.28 : 1}; transition: opacity 0.25s ease;">
+            <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${isFocused ? 30 : 25}"
+              fill="${c.themeColor}" fill-opacity="0.18"/>
+            <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="21"
+              fill="#161B2A" stroke="${c.themeColor}" stroke-width="${isFocused ? 3 : 2}"/>
+            <text x="${pos.x.toFixed(1)}" y="${(pos.y + 4).toFixed(1)}" text-anchor="middle"
+              fill="#F8FAFC" font-size="11" font-weight="bold" font-family="Noto Serif TC, serif">${shortName.slice(0, 2)}</text>
+            <text x="${pos.x.toFixed(1)}" y="${(pos.y + 36).toFixed(1)}" text-anchor="middle"
+              fill="#E2E8F0" font-size="11.5" font-family="Noto Sans TC, sans-serif">${shortName}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      // 節點點擊：聚焦該角色關係並選取第一條相關連線
+      svg.querySelectorAll('.rel-node-group').forEach(nodeEl => {
+        nodeEl.addEventListener('click', () => {
+          const nid = nodeEl.getAttribute('data-node-id');
+          focusedNodeId = focusedNodeId === nid ? null : nid;
+          const firstRel = rels.find(r => r.sourceId === nid || r.targetId === nid);
+          if (firstRel) selectedRelationId = firstRel.id;
+          renderNetworkSection();
+        });
+      });
+
+      // 連線點擊：顯示雙向視角解析
+      svg.querySelectorAll('.rel-edge-group').forEach(edgeEl => {
+        edgeEl.addEventListener('click', () => {
+          selectedRelationId = edgeEl.getAttribute('data-rel-id');
+          renderNetworkSection();
+        });
+      });
+
+      renderRelationDetailPanel(rels);
+      renderRelationMatrix(chars, rels);
+    }
+
+    function renderRelationDetailPanel(rels) {
+      const panel = document.getElementById('relation-detail-panel');
+      const jumpBtn = document.getElementById('btn-jump-to-selected-pair');
+      const rel = rels.find(r => r.id === selectedRelationId) || rels[0];
+
+      if (!rel) {
+        panel.innerHTML = `<p class="text-sm text-slate-400">尚無角色關聯資料。</p>`;
+        jumpBtn.classList.add('hidden');
+        return;
+      }
+
+      jumpBtn.classList.remove('hidden');
+      const charA = worldData.characters.find(c => c.id === rel.sourceId);
+      const charB = worldData.characters.find(c => c.id === rel.targetId);
+      const nameA = charA ? charA.name.split('（')[0] : '角色 A';
+      const nameB = charB ? charB.name.split('（')[0] : '角色 B';
+      const meta = REL_TYPE_META[rel.type] || REL_TYPE_META.ally;
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">BIDIRECTIONAL BOND</span>
+            <h4 class="font-serif font-bold text-lg text-white mt-0.5">${nameA} ↔ ${nameB}</h4>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium border border-white/15" style="color: ${meta.color}; background: rgba(255,255,255,0.05)">
+            ${meta.label}
+          </span>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-200">${nameA} 眼中的 ${nameB}</span>
+            <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200 text-[11px]">${rel.labelAtoB || meta.label}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${rel.noteAtoB}</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-white/10 space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-sky-200">${nameB} 眼中的 ${nameA}</span>
+            <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200 text-[11px]">${rel.labelBtoA || meta.label}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${rel.noteBtoA}</p>
+        </div>
+
+        <div class="text-xs text-slate-400 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5">
+          <span class="text-amber-300 font-medium">關鍵共同事件：</span>${rel.event || '星穹紀事群像交會'}
+        </div>
+      `;
+
+      jumpBtn.onclick = () => {
+        const idx = worldData.characters.findIndex(c => c.id === rel.sourceId);
+        if (idx >= 0) {
+          currentOcIndex = idx;
+          renderCurrentOc();
+          document.getElementById('section-hero').scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+    }
+
+    function renderRelationMatrix(chars, rels) {
+      const container = document.getElementById('relation-matrix-container');
+      const findRel = (a, b) => rels.find(r => (r.sourceId === a && r.targetId === b) || (r.sourceId === b && r.targetId === a));
+
+      let thead = `
+        <th class="p-2.5 text-left font-mono text-xs text-slate-400 border-b border-white/10">A \\ B</th>
+        ${chars.map(c => `<th class="p-2.5 text-center font-serif text-xs text-amber-200 border-b border-white/10">${c.name.split('（')[0]}</th>`).join('')}
+      `;
+
+      let tbody = chars.map(rowChar => {
+        const cells = chars.map(colChar => {
+          if (rowChar.id === colChar.id) {
+            return `<td class="p-2.5 text-center font-mono text-xs text-slate-600 border border-white/5">—</td>`;
+          }
+          const rel = findRel(rowChar.id, colChar.id);
+          if (!rel) {
+            return `<td class="p-2.5 text-center text-xs text-slate-500 border border-white/5">未登錄</td>`;
+          }
+          const label = rel.sourceId === rowChar.id ? rel.labelAtoB : rel.labelBtoA;
+          const meta = REL_TYPE_META[rel.type] || REL_TYPE_META.ally;
+          return `
+            <td data-pick-rel="${rel.id}" class="matrix-cell p-2.5 text-center text-xs border border-white/5 hover:bg-white/10 cursor-pointer transition">
+              <span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${meta.color}"></span>
+              <span class="text-slate-200">${label || meta.label}</span>
+            </td>
+          `;
+        }).join('');
+        return `<tr><td class="p-2.5 font-serif text-xs font-bold text-white border-b border-r border-white/10 whitespace-nowrap">${rowChar.name.split('（')[0]}</td>${cells}</tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full border-collapse min-w-[600px]">
+          <thead><tr>${thead}</tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      `;
+
+      container.querySelectorAll('.matrix-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          selectedRelationId = cell.getAttribute('data-pick-rel');
+          switchNetworkView('graph');
+          renderNetworkSection();
+        });
+      });
+    }
+
+    function switchNetworkView(mode) {
+      networkViewMode = mode;
+      const btnGraph = document.getElementById('btn-view-graph');
+      const btnMatrix = document.getElementById('btn-view-matrix');
+      const graphView = document.getElementById('network-graph-view');
+      const matrixView = document.getElementById('network-matrix-view');
+
+      if (mode === 'graph') {
+        btnGraph.className = 'px-3 py-1.5 rounded-lg theme-bg text-slate-950 font-bold transition cursor-pointer';
+        btnMatrix.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+        graphView.classList.remove('hidden');
+        matrixView.classList.add('hidden');
+      } else {
+        btnMatrix.className = 'px-3 py-1.5 rounded-lg theme-bg text-slate-950 font-bold transition cursor-pointer';
+        btnGraph.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+        matrixView.classList.remove('hidden');
+        graphView.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-view-graph').addEventListener('click', () => switchNetworkView('graph'));
+    document.getElementById('btn-view-matrix').addEventListener('click', () => switchNetworkView('matrix'));
+    document.getElementById('btn-reset-network-focus').addEventListener('click', () => {
+      focusedNodeId = null;
+      renderNetworkSection();
+    });
+
+    // ==================== 7. 管理員登入 / 登出 / 雲端同步事件 ====================
+    const loginModal = document.getElementById('login-modal');
+    const loginForm = document.getElementById('admin-login-form');
+    const loginEmailInput = document.getElementById('login-email');
+    const loginPasswordInput = document.getElementById('login-password');
+    const loginErrorMsg = document.getElementById('login-error-msg');
+    const loginModeHint = document.getElementById('login-mode-hint');
+
+    function openLoginModal() {
+      loginErrorMsg.classList.add('hidden');
+      loginEmailInput.value = '';
+      loginPasswordInput.value = '';
+      loginModeHint.textContent = isSupabaseConfigured
+        ? '請輸入您的 Supabase 管理員信箱與密碼以解鎖雲端編輯與立繪上傳權限。'
+        : '尚未填入 SUPABASE_URL 與 SUPABASE_ANON_KEY（請先於程式碼頂部設定 Supabase 專案資訊）。';
+      loginModal.classList.remove('hidden');
+      loginModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => loginEmailInput.focus(), 60);
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.add('hidden');
+      loginModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('btn-open-login').addEventListener('click', openLoginModal);
+    document.getElementById('btn-close-login').addEventListener('click', closeLoginModal);
+    document.getElementById('btn-cancel-login').addEventListener('click', closeLoginModal);
+    loginModal.addEventListener('click', (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErrorMsg.classList.add('hidden');
+
+      if (!supabaseClient) {
+        loginErrorMsg.textContent = '尚未設定 Supabase 專案金鑰，無法執行雲端身分驗證。';
+        loginErrorMsg.classList.remove('hidden');
+        return;
+      }
+
+      const email = loginEmailInput.value.trim();
+      const password = loginPasswordInput.value;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          loginErrorMsg.textContent = `登入失敗：${error.message}`;
+          loginErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        const user = data?.user || null;
+        const isAdmin = await verifyAdminMembership(user);
+
+        if (!isAdmin) {
+          await supabaseClient.auth.signOut();
+          currentUser = null;
+          isVerifiedAdmin = false;
+          syncAdminUIState();
+          loginErrorMsg.textContent = '此帳號不具備管理員權限（未列於 oc_admins 白名單），已自動登出。';
+          loginErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        currentUser = user;
+        isVerifiedAdmin = true;
+        syncAdminUIState();
+        closeLoginModal();
+        showToast('👑 管理員驗證成功！已解鎖編輯與雲端同步權限');
+        await loadWorldFromSupabase(false);
+      } catch (err) {
+        console.error('登入例外:', err);
+        loginErrorMsg.textContent = '登入過程發生網路或系統錯誤。';
+        loginErrorMsg.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-admin-logout').addEventListener('click', async () => {
+      try {
+        if (supabaseClient) {
+          await supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn('登出提示:', err);
+      }
+      currentUser = null;
+      isVerifiedAdmin = false;
+      closeEditorModal();
+      syncAdminUIState();
+      showToast('已登出管理員帳號，切換為訪客唯讀模式');
+    });
+
+    document.getElementById('btn-cloud-sync-status').addEventListener('click', () => {
+      loadWorldFromSupabase(true);
+    });
+
+    // ==================== 8. 立繪上傳（Supabase Storage + 本機 fallback） ====================
+    const portraitUploadInput = document.getElementById('portrait-upload-input');
+    const btnResetPortrait = document.getElementById('btn-reset-portrait');
+
+    portraitUploadInput.addEventListener('change', async (e) => {
+      if (!requireAdminPermission()) {
+        e.target.value = '';
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const oc = worldData.characters[currentOcIndex];
+      const uploadLabel = document.getElementById('upload-portrait-label');
+      const prevLabel = uploadLabel.textContent;
+      uploadLabel.textContent = '上傳中...';
+
+      try {
+        let imageUrl = '';
+
+        if (supabaseClient) {
+          const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const filePath = `${oc.id}/${Date.now()}.${ext || 'png'}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from(SUPABASE_PORTRAIT_BUCKET)
+            .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+          if (uploadError) {
+            throw new Error(uploadError.message);
+          }
+
+          const { data: publicUrlData } = supabaseClient.storage
+            .from(SUPABASE_PORTRAIT_BUCKET)
+            .getPublicUrl(filePath);
+
+          imageUrl = publicUrlData?.publicUrl || '';
+        }
+
+        if (!imageUrl) {
+          imageUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = ev => resolve(ev.target.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        oc.customImage = imageUrl;
+        const ok = await persistWorldData();
+        renderCurrentOc();
+        if (ok) {
+          showToast('🖼️ 已更新並儲存角色立繪！');
+        }
+      } catch (err) {
+        console.error('立繪上傳失敗:', err);
+        showToast(`❌ 立繪上傳失敗：${err.message}`);
+      } finally {
+        uploadLabel.textContent = prevLabel;
+        e.target.value = '';
+      }
+    });
+
+    btnResetPortrait.addEventListener('click', async () => {
+      if (!requireAdminPermission()) return;
+      worldData.characters[currentOcIndex].customImage = '';
+      await persistWorldData();
+      renderCurrentOc();
+      showToast('已恢復為預設紋章立繪');
+    });
+
+    // ==================== 9. 編輯器、新增、刪除、重置與 JSON 匯入/匯出 ====================
+    const editorModal = document.getElementById('editor-modal');
+    const editorForm = document.getElementById('oc-editor-form');
+    const editorRelTargetSelect = document.getElementById('editor-rel-target');
+
+    function populateRelationTargetSelect(currentOcId) {
+      const others = worldData.characters.filter(c => c.id !== currentOcId);
+      if (others.length === 0) {
+        editorRelTargetSelect.innerHTML = `<option value="">（無其他角色可建立關聯）</option>`;
+        return;
+      }
+      editorRelTargetSelect.innerHTML = others
+        .map(c => `<option value="${c.id}">${c.name}</option>`)
+        .join('');
+    }
+
+    function populateEditorForm(oc) {
+      editorForm.name.value = oc.name || '';
+      editorForm.alias.value = oc.alias || '';
+      editorForm.roleTitle.value = oc.roleTitle || '';
+      editorForm.genre.value = oc.genre || '';
+      editorForm.themeColor.value = oc.themeColor || '#F59E0B';
+      editorForm.themeColorHex.value = oc.themeColor || '#F59E0B';
+      editorForm.tags.value = (oc.tags || []).join(', ');
+      editorForm.quote.value = oc.quote || '';
+      editorForm.tagline.value = oc.tagline || '';
+
+      const info = oc.basicInfo || {};
+      editorForm.age.value = info.age || '';
+      editorForm.birthday.value = info.birthday || '';
+      editorForm.height.value = info.height || '';
+      editorForm.species.value = info.species || '';
+      editorForm.faction.value = info.faction || '';
+      editorForm.signatureItem.value = info.signatureItem || '';
+      editorForm.likes.value = info.likes || '';
+      editorForm.dislikes.value = info.dislikes || '';
+
+      editorForm.appearance.value = oc.appearance || '';
+      editorForm.backstory.value = oc.backstory || '';
+
+      const stats = oc.stats || {};
+      editorForm.stat_combat.value = stats.combat ?? 70;
+      editorForm.stat_intellect.value = stats.intellect ?? 75;
+      editorForm.stat_social.value = stats.social ?? 65;
+      editorForm.stat_agility.value = stats.agility ?? 70;
+      editorForm.stat_spirit.value = stats.spirit ?? 80;
+      editorForm.stat_luck.value = stats.luck ?? 60;
+
+      editorForm.relType.value = '';
+      editorForm.relLabelAtoB.value = '';
+      editorForm.relLabelBtoA.value = '';
+      editorForm.relNoteAtoB.value = '';
+      editorForm.relNoteBtoA.value = '';
+      editorForm.relEvent.value = '';
+
+      editorForm.newEventYear.value = '';
+      editorForm.newEventTitle.value = '';
+      editorForm.newEventDesc.value = '';
+    }
+
+    editorForm.themeColor.addEventListener('input', (e) => {
+      editorForm.themeColorHex.value = e.target.value.toUpperCase();
+    });
+    editorForm.themeColorHex.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        editorForm.themeColor.value = val;
+      }
+    });
+
+    function openEditorForCurrent() {
+      if (!requireAdminPermission()) return;
+      isCreatingNewOc = false;
+      const cur = worldData.characters[currentOcIndex];
+      document.getElementById('editor-modal-title').textContent = `✏️ 編輯角色檔案：${cur.name}`;
+      populateRelationTargetSelect(cur.id);
+      populateEditorForm(cur);
+      editorModal.classList.remove('hidden');
+      editorModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditorForNew() {
+      if (!requireAdminPermission()) return;
+      isCreatingNewOc = true;
+      const nextNum = String(worldData.characters.length + 1).padStart(3, '0');
+      const tempId = `oc-custom-${Date.now()}`;
+      document.getElementById('editor-modal-title').textContent = `✨ 建立全新原創角色（OC-${nextNum}）`;
+      populateRelationTargetSelect(tempId);
+      populateEditorForm({
+        name: '',
+        alias: '',
+        roleTitle: '星穹旅人',
+        genre: '星穹紀事 · 原創角色',
+        themeColor: '#38BDF8',
+        tags: ['原創角色', '星穹紀事'],
+        quote: '寫下屬於這位角色最具代表性的一句話……',
+        tagline: '在這裡輸入角色的一句話世界觀定位。',
+        basicInfo: { age: '20 歲', birthday: '01 月 01 日', height: '170 cm', species: '人類', faction: '星穹紀事', signatureItem: '隨身信物', likes: '晴朗夜空', dislikes: '未知謎團' },
+        appearance: '描述角色的髮色、瞳色、服裝風格與顯著特徵。',
+        backstory: '填寫角色的成長經歷、核心動機與背景故事。',
+        stats: { combat: 65, intellect: 75, social: 70, agility: 68, spirit: 80, luck: 60 }
+      });
+      editorModal.classList.remove('hidden');
+      editorModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditorModal() {
+      editorModal.classList.add('hidden');
+      editorModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('btn-open-editor').addEventListener('click', openEditorForCurrent);
+    document.getElementById('btn-quick-new-oc').addEventListener('click', openEditorForNew);
+    document.getElementById('btn-new-blank-oc').addEventListener('click', openEditorForNew);
+    document.getElementById('btn-close-editor').addEventListener('click', closeEditorModal);
+    document.getElementById('btn-cancel-editor').addEventListener('click', closeEditorModal);
+    editorModal.addEventListener('click', (e) => {
+      if (e.target === editorModal) closeEditorModal();
+    });
+
+    editorForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireAdminPermission()) return;
+
+      const validHex = /^#[0-9A-Fa-f]{6}$/.test(editorForm.themeColorHex.value.trim())
+        ? editorForm.themeColorHex.value.trim().toUpperCase()
+        : editorForm.themeColor.value.toUpperCase();
+
+      const parsedTags = editorForm.tags.value.split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+      const targetIndex = isCreatingNewOc ? worldData.characters.length : currentOcIndex;
+      const charId = isCreatingNewOc ? `oc-${Date.now()}` : worldData.characters[currentOcIndex].id;
+
+      const baseOc = isCreatingNewOc
+        ? {
+            id: charId,
+            archiveNo: `OC-${String(worldData.characters.length + 1).padStart(3, '0')}`,
+            svgType: 'astrolabe',
+            customImage: '',
+            palette: [
+              { name: '專屬主色', hex: validHex },
+              { name: '星夜深藍', hex: '#0E111A' },
+              { name: '古籍暖金', hex: '#D4AF37' },
+              { name: '星光白', hex: '#F8FAFC' }
+            ],
+            personalityBars: [
+              { left: '冷靜理性', right: '感性直覺', value: 45 },
+              { left: '謹慎內斂', right: '開放外向', value: 50 },
+              { left: '堅守信念', right: '靈活變通', value: 40 }
+            ],
+            timeline: [],
+            relationships: [],
+            trivia: [{ q: '角色檔案筆記', a: '此角色由管理員建立並同步至星穹紀事檔案館。' }]
+          }
+        : JSON.parse(JSON.stringify(worldData.characters[currentOcIndex]));
+
+      baseOc.name = editorForm.name.value.trim() || '未命名角色';
+      baseOc.alias = editorForm.alias.value.trim();
+      baseOc.roleTitle = editorForm.roleTitle.value.trim();
+      baseOc.genre = editorForm.genre.value.trim();
+      baseOc.themeColor = validHex;
+      if (baseOc.palette && baseOc.palette[0]) baseOc.palette[0].hex = validHex;
+      baseOc.tags = parsedTags;
+      baseOc.quote = editorForm.quote.value.trim();
+      baseOc.tagline = editorForm.tagline.value.trim();
+
+      baseOc.basicInfo = {
+        age: editorForm.age.value.trim(),
+        birthday: editorForm.birthday.value.trim(),
+        height: editorForm.height.value.trim(),
+        species: editorForm.species.value.trim(),
+        faction: editorForm.faction.value.trim(),
+        signatureItem: editorForm.signatureItem.value.trim(),
+        likes: editorForm.likes.value.trim(),
+        dislikes: editorForm.dislikes.value.trim()
+      };
+
+      baseOc.appearance = editorForm.appearance.value.trim();
+      baseOc.backstory = editorForm.backstory.value.trim();
+
+      baseOc.stats = {
+        combat: Number(editorForm.stat_combat.value) || 0,
+        intellect: Number(editorForm.stat_intellect.value) || 0,
+        social: Number(editorForm.stat_social.value) || 0,
+        agility: Number(editorForm.stat_agility.value) || 0,
+        spirit: Number(editorForm.stat_spirit.value) || 0,
+        luck: Number(editorForm.stat_luck.value) || 0
+      };
+
+      const newEvTitle = editorForm.newEventTitle.value.trim();
+      if (newEvTitle) {
+        baseOc.timeline.push({
+          year: editorForm.newEventYear.value.trim() || '新紀元',
+          era: editorForm.newEventEra.value,
+          title: newEvTitle,
+          summary: editorForm.newEventDesc.value.trim() || '記錄於角色檔案中的重要經歷。',
+          impact: '為角色的故事開啟了新的篇章。'
+        });
+      }
+
+      if (isCreatingNewOc) {
+        worldData.characters.push(baseOc);
+      } else {
+        worldData.characters[currentOcIndex] = baseOc;
+      }
+
+      // 處理雙向關聯新增或更新
+      const relType = editorForm.relType.value;
+      const relTargetId = editorForm.relTargetId.value;
+      if (relType && relTargetId && relTargetId !== charId) {
+        const existingIdx = worldData.relations.findIndex(
+          r => (r.sourceId === charId && r.targetId === relTargetId) || (r.sourceId === relTargetId && r.targetId === charId)
+        );
+        const relObj = {
+          id: existingIdx >= 0 ? worldData.relations[existingIdx].id : `rel-${Date.now()}`,
+          sourceId: charId,
+          targetId: relTargetId,
+          type: relType,
+          labelAtoB: editorForm.relLabelAtoB.value.trim() || REL_TYPE_META[relType].label,
+          labelBtoA: editorForm.relLabelBtoA.value.trim() || REL_TYPE_META[relType].label,
+          noteAtoB: editorForm.relNoteAtoB.value.trim() || `${baseOc.name} 與對象之間建立了新的關聯。`,
+          noteBtoA: editorForm.relNoteBtoA.value.trim() || `對象與 ${baseOc.name} 之間建立了新的關聯。`,
+          event: editorForm.relEvent.value.trim() || '星穹紀事新篇章'
+        };
+        if (existingIdx >= 0) {
+          worldData.relations[existingIdx] = relObj;
+        } else {
+          worldData.relations.push(relObj);
+        }
+        selectedRelationId = relObj.id;
+      }
+
+      currentOcIndex = targetIndex;
+      await persistWorldData();
+      currentEraFilter = 'all';
+      updateEraFilterButtons();
+      renderCurrentOc();
+      renderNetworkSection();
+      closeEditorModal();
+      showToast(`✅ 已儲存【${baseOc.name}】並更新檔案館`);
+    });
+
+    // 刪除目前角色（僅限管理員）
+    document.getElementById('btn-delete-oc').addEventListener('click', () => {
+      if (!requireAdminPermission()) return;
+      if (worldData.characters.length <= 1) {
+        showToast('⚠️ 檔案館至少需保留 1 位角色，無法刪除最後一位！');
+        return;
+      }
+      const target = worldData.characters[currentOcIndex];
+      openConfirmDialog(
+        '🗑️ 刪除角色檔案確認',
+        `確定要永久刪除「${target.name}」及相關關聯紀錄嗎？`,
+        async () => {
+          worldData.characters.splice(currentOcIndex, 1);
+          worldData.relations = worldData.relations.filter(
+            r => r.sourceId !== target.id && r.targetId !== target.id
+          );
+          currentOcIndex = Math.max(0, currentOcIndex - 1);
+          await persistWorldData();
+          renderCurrentOc();
+          renderNetworkSection();
+          showToast(`已刪除【${target.name}】`);
+        }
+      );
+    });
+
+    // 重置為預設 6 位角色（僅限管理員）
+    document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+      if (!requireAdminPermission()) return;
+      openConfirmDialog(
+        '↺ 重置為預設 6 位角色與關聯',
+        '確定要恢復為系統預設的 6 位「星穹紀事」角色與關係星圖嗎？',
+        async () => {
+          worldData = cloneDefaultWorld();
+          currentOcIndex = 0;
+          currentEraFilter = 'all';
+          searchKeyword = '';
+          document.getElementById('oc-search-input').value = '';
+          focusedNodeId = null;
+          selectedRelationId = worldData.relations[0]?.id || null;
+          await persistWorldData();
+          updateEraFilterButtons();
+          renderCurrentOc();
+          renderNetworkSection();
+          showToast('✨ 已恢復為預設 6 位角色檔案！');
+        }
+      );
+    });
+
+    // 匯出單一角色 JSON
+    function exportSingleOcJson() {
+      const cur = worldData.characters[currentOcIndex];
+      const blob = new Blob([JSON.stringify(cur, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cur.archiveNo}_${cur.name.replace(/\s+/g, '_')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`📥 已匯出 ${cur.name} 的 JSON`);
+    }
+
+    document.getElementById('btn-hero-export-json').addEventListener('click', exportSingleOcJson);
+    document.getElementById('btn-export-json').addEventListener('click', exportSingleOcJson);
+
+    // 匯出完整世界觀 JSON（全體可用）
+    document.getElementById('btn-export-world-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(worldData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `astral_chronicles_world_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📥 已匯出完整世界觀 JSON');
+    });
+
+    // 匯入完整世界觀 JSON（僅限管理員）
+    const importJsonInput = document.getElementById('import-json-input');
+    document.getElementById('btn-import-json-trigger').addEventListener('click', () => {
+      if (!requireAdminPermission()) return;
+      importJsonInput.click();
+    });
+
+    importJsonInput.addEventListener('change', async (e) => {
+      if (!requireAdminPermission()) {
+        e.target.value = '';
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.characters) || parsed.characters.length === 0) {
+          throw new Error('JSON 缺少有效的 characters 陣列');
+        }
+        worldData = {
+          characters: parsed.characters,
+          relations: Array.isArray(parsed.relations) ? parsed.relations : []
+        };
+        currentOcIndex = 0;
+        selectedRelationId = worldData.relations[0]?.id || null;
+        await persistWorldData();
+        renderCurrentOc();
+        renderNetworkSection();
+        showToast('📤 已匯入世界觀 JSON 並同步更新！');
+      } catch (err) {
+        console.error('匯入 JSON 失敗:', err);
+        showToast(`❌ 匯入失敗：${err.message}`);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    // 搜尋與時間線篩選與隨機抽卡
+    document.getElementById('oc-search-input').addEventListener('input', (e) => {
+      searchKeyword = e.target.value;
+      renderCurrentOc();
+    });
+
+    document.querySelectorAll('.era-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentEraFilter = btn.getAttribute('data-era');
+        updateEraFilterButtons();
+        renderTimeline(worldData.characters[currentOcIndex]);
+      });
+    });
+
+    document.getElementById('btn-random-oc').addEventListener('click', () => {
+      const len = worldData.characters.length;
+      if (len <= 1) return;
+      let next = currentOcIndex;
+      while (next === currentOcIndex) {
+        next = Math.floor(Math.random() * len);
+      }
+      currentOcIndex = next;
+      currentEraFilter = 'all';
+      updateEraFilterButtons();
+      renderCurrentOc();
+      showToast(`🎲 已切換至【${worldData.characters[currentOcIndex].name}】`);
+    });
+
+    // ==================== 10. 初始化與 Auth 狀態監聽 ====================
+    async function initApp() {
+      renderCurrentOc();
+      renderNetworkSection();
+      syncAdminUIState();
+
+      if (supabaseClient) {
+        setCloudSyncBadge('syncing', '連線雲端中...');
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session?.user) {
+            currentUser = session.user;
+            isVerifiedAdmin = await verifyAdminMembership(session.user);
+            if (!isVerifiedAdmin) {
+              await supabaseClient.auth.signOut();
+              currentUser = null;
+            }
+          }
+          syncAdminUIState();
+
+          supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+            if (session?.user) {
+              currentUser = session.user;
+              isVerifiedAdmin = await verifyAdminMembership(session.user);
+            } else {
+              currentUser = null;
+              isVerifiedAdmin = false;
+            }
+            syncAdminUIState();
+          });
+        } catch (err) {
+          console.warn('檢查 Session 失敗:', err);
+        }
+
+        await loadWorldFromSupabase(false);
+      } else {
+        setCloudSyncBadge('local', '本機預設模式');
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
