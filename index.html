@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>星穹紀事 · 星夜檔案館（ASTRAL CHRONICLES）v1.0.2</title>
+  <title>艾爾登西亞編年史 · 劍與魔法檔案館（ELDENCIA CHRONICLES）v1.1.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-void: #0B0E17;
-      --bg-surface: rgba(20, 26, 42, 0.72);
-      --bg-card: rgba(26, 33, 52, 0.82);
-      --bg-elevated: rgba(34, 43, 68, 0.92);
+      --bg-surface: rgba(20, 26, 42, 0.75);
+      --bg-card: rgba(26, 33, 52, 0.85);
+      --bg-elevated: rgba(34, 43, 68, 0.94);
       --text-primary: #F1F5F9;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
@@ -48,7 +48,7 @@
       top: 0;
       z-index: 50;
       backdrop-filter: blur(16px);
-      background: rgba(11, 14, 23, 0.84);
+      background: rgba(11, 14, 23, 0.86);
       border-bottom: 1px solid var(--border-subtle);
       padding: 0.75rem 1.5rem;
     }
@@ -70,14 +70,15 @@
     }
 
     .brand-sigil {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), rgba(255,255,255,0.2));
+      background: linear-gradient(135deg, var(--accent), rgba(255,255,255,0.22));
       display: grid;
       place-items: center;
       color: #0B0E17;
       font-weight: 900;
+      font-size: 1.1rem;
       font-family: var(--font-serif);
       box-shadow: 0 0 16px var(--accent-glow);
     }
@@ -86,7 +87,7 @@
       font-family: var(--font-serif);
       font-weight: 700;
       font-size: 1.05rem;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -105,10 +106,10 @@
     }
 
     .brand-sub {
-      font-family: var(--font-mono);
+      font-family: 'Cinzel', var(--font-mono);
       font-size: 0.68rem;
       color: var(--text-secondary);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
     }
 
     .toolbar {
@@ -209,10 +210,12 @@
 
     .view-switch {
       display: inline-flex;
+      flex-wrap: wrap;
       background: var(--bg-surface);
       padding: 0.28rem;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
+      gap: 0.2rem;
     }
 
     .view-tab {
@@ -225,6 +228,10 @@
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s;
+    }
+
+    .view-tab:hover {
+      color: var(--text-primary);
     }
 
     .view-tab.active {
@@ -332,7 +339,7 @@
     }
 
     .portrait-upload-overlay .btn {
-      background: rgba(11, 14, 23, 0.82);
+      background: rgba(11, 14, 23, 0.84);
       backdrop-filter: blur(10px);
       border-color: rgba(255, 255, 255, 0.25);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
@@ -412,10 +419,31 @@
     }
 
     .hero-en {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
+      font-family: 'Cinzel', var(--font-mono);
+      font-size: 0.92rem;
       color: var(--text-secondary);
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* Elemental Magic Badges */
+    .elements-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .elem-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
     }
 
     .tags-row {
@@ -452,9 +480,10 @@
       white-space: pre-line;
     }
 
+    /* RPG Specs & Gear Grid */
     .specs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 0.75rem;
     }
 
@@ -915,6 +944,85 @@
       font-weight: 700;
     }
 
+    /* Worldbuilding View */
+    .world-hero {
+      background: linear-gradient(135deg, rgba(20, 26, 42, 0.92), rgba(15, 23, 42, 0.78));
+      border: 1px solid var(--accent-glow);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .world-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .lore-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .lore-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .lore-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .lore-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .lore-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-glow);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .lore-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.7rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .glossary-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      max-width: 420px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -934,7 +1042,7 @@
 
     .modal {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       max-height: 90vh;
       overflow-y: auto;
       background: #111625;
@@ -1137,13 +1245,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-sigil">✦</div>
+        <div class="brand-sigil">⚔️</div>
         <div>
           <div class="brand-title">
-            星穹紀事 · 星夜檔案館
-            <span class="version-badge">v1.0.2</span>
+            艾爾登西亞編年史 · 劍與魔法檔案館
+            <span class="version-badge">v1.1.0</span>
           </div>
-          <div class="brand-sub">ASTRAL CHRONICLES ARCHIVE</div>
+          <div class="brand-sub">ELDENCIA CHRONICLES · SWORD &amp; SORCERY ARCHIVE</div>
         </div>
       </div>
 
@@ -1168,6 +1276,7 @@
     <div class="view-switch">
       <button class="view-tab active" id="tabProfile" onclick="switchView('profile')">📖 角色詳細檔案</button>
       <button class="view-tab" id="tabRelations" onclick="switchView('relations')">🕸️ 角色關聯性星圖</button>
+      <button class="view-tab" id="tabWorld" onclick="switchView('world')">🌍 世界觀檔案館</button>
     </div>
     <div class="char-pills" id="charPills"></div>
   </div>
@@ -1189,9 +1298,10 @@
         </div>
 
         <div>
-          <div class="hero-eyebrow" id="heroCode">ARCHIVE NO. 01</div>
-          <h1 class="hero-name" id="heroName">星見 栞</h1>
-          <div class="hero-en" id="heroEn">Shiori Hoshimi</div>
+          <div class="hero-eyebrow" id="heroCode">GUILD ARCHIVE NO. 01</div>
+          <h1 class="hero-name" id="heroName">里昂·瓦爾哈特</h1>
+          <div class="hero-en" id="heroEn">Leonhardt Valhart</div>
+          <div class="elements-row" id="heroElements"></div>
           <div class="tags-row" id="heroTags"></div>
           <blockquote class="quote-box" id="heroQuote"></blockquote>
           <p class="bio-text" id="heroBio"></p>
@@ -1199,11 +1309,11 @@
         </div>
       </div>
 
-      <!-- Section 01: Traits & Stats -->
+      <!-- Section 01: Traits & Combat Parameters -->
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">SECTION 01 · PERSONALITY & PARAMETERS</div>
-          <h2 class="sec-title">性格光譜與六維能力評估</h2>
+          <div class="sec-kicker">SECTION 01 · PERSONALITY &amp; COMBAT PARAMETERS</div>
+          <h2 class="sec-title">性格光譜與劍與魔法能力評估</h2>
         </div>
       </div>
       <div class="two-col">
@@ -1215,8 +1325,11 @@
           <div id="traitsContainer"></div>
         </div>
         <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
-          <div class="sub-heading" style="width:100%;"><span>◆ 六維適性雷達</span></div>
-          <div id="radarContainer" style="width:100%; max-width:340px;"></div>
+          <div class="sub-heading" style="width:100%;">
+            <span>◆ 戰鬥與魔導六維雷達</span>
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted); font-weight:400;">物攻 / 魔威 / 敏捷 / 物防 / 魔抗 / 魔力</span>
+          </div>
+          <div id="radarContainer" style="width:100%; max-width:350px;"></div>
         </div>
       </div>
 
@@ -1224,13 +1337,13 @@
       <div class="sec-head">
         <div>
           <div class="sec-kicker">SECTION 02 · CHRONOLOGICAL LOG</div>
-          <h2 class="sec-title">生平紀事與關鍵時間線</h2>
+          <h2 class="sec-title">冒險紀事與關鍵時間線</h2>
         </div>
         <div class="filter-pills" id="tlFilters">
           <button class="filter-btn active" onclick="setTlFilter('all', this)">全部經歷</button>
-          <button class="filter-btn" onclick="setTlFilter('origin', this)">童年與起源</button>
-          <button class="filter-btn" onclick="setTlFilter('turning', this)">轉折事件</button>
-          <button class="filter-btn" onclick="setTlFilter('recent', this)">近期動向</button>
+          <button class="filter-btn" onclick="setTlFilter('origin', this)">出身與覺醒</button>
+          <button class="filter-btn" onclick="setTlFilter('turning', this)">轉折戰役</button>
+          <button class="filter-btn" onclick="setTlFilter('recent', this)">近期遠征</button>
         </div>
       </div>
       <div class="timeline-list" id="timelineList"></div>
@@ -1238,7 +1351,7 @@
       <!-- Section 03: Bonds & Trivia -->
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">SECTION 03 · BONDS & TRIVIA</div>
+          <div class="sec-kicker">SECTION 03 · BONDS &amp; TRIVIA</div>
           <h2 class="sec-title">人際羈絆與設定彩蛋</h2>
         </div>
       </div>
@@ -1265,8 +1378,8 @@
       <div class="card">
         <div class="sec-head" style="margin-top:0;">
           <div>
-            <div class="sec-kicker">ASTRAL CONSTELLATION MATRIX</div>
-            <h2 class="sec-title">新星港市（Neo-Asteria）群像關聯星圖</h2>
+            <div class="sec-kicker">ELDENCIA CONSTELLATION MATRIX</div>
+            <h2 class="sec-title">艾爾登西亞大陸群像關聯星圖</h2>
           </div>
           <div style="display:flex; gap:0.5rem;">
             <button class="btn btn-sm btn-primary" id="btnGraphMode" onclick="toggleGraphSubView('graph')">🌌 星軌圖視角</button>
@@ -1278,26 +1391,81 @@
           <div>
             <div class="svg-stage" id="networkSvgWrap"></div>
             <div class="legend-bar">
-              <span class="legend-item"><span style="width:18px;height:3px;background:#10B981;display:inline-block;"></span> 友好信賴</span>
-              <span class="legend-item"><span style="width:18px;height:3px;background:#F59E0B;display:inline-block;"></span> 商業合作 / 委託</span>
+              <span class="legend-item"><span style="width:18px;height:3px;background:#10B981;display:inline-block;"></span> 戰友信賴</span>
+              <span class="legend-item"><span style="width:18px;height:3px;background:#F59E0B;display:inline-block;"></span> 委託 / 鍛造合作</span>
               <span class="legend-item"><span style="width:18px;height:3px;background:#F43F5E;display:inline-block;"></span> 對立警戒</span>
-              <span class="legend-item"><span style="width:18px;height:3px;background:#A855F7;display:inline-block;"></span> 過去淵源 / 秘密</span>
+              <span class="legend-item"><span style="width:18px;height:3px;background:#A855F7;display:inline-block;"></span> 禁忌淵源 / 師徒</span>
             </div>
           </div>
           <div class="card" style="background:var(--bg-card);" id="relInspector">
             <div class="sec-kicker">RELATION INSPECTOR</div>
             <h3 style="font-family:var(--font-serif); margin:0.35rem 0 0.75rem;">點擊星圖連線或節點檢視雙向視角</h3>
-            <p style="font-size:0.86rem; color:var(--text-secondary);">左側星圖已自動將檔案館內所有角色排列於星軌上。點擊任意角色圓點可高亮其人際網；點擊連線上的關係標籤可查看雙方對彼此的真實評價。</p>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">左側星圖已自動將檔案館內所有冒險者與法師排列於星軌上。點擊任意角色圓點可高亮其人際網；點擊連線上的關係標籤可查看雙方對彼此的真實評價。</p>
           </div>
         </div>
 
         <div id="matrixSubView" class="matrix-wrap" style="display:none;"></div>
       </div>
     </section>
+
+    <!-- View 3: Worldbuilding Archive -->
+    <section id="viewWorld" style="display:none;">
+      <div class="world-hero">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:1rem;">
+          <div>
+            <div class="hero-eyebrow" id="worldEraDisplay">紀年曆法：聖火曆 842 年</div>
+            <h1 class="hero-name" id="worldTitleDisplay" style="font-size:2.15rem;">艾爾登西亞大陸（Eldencia）</h1>
+            <div class="tags-row" id="worldTagsDisplay" style="margin-top:0.65rem;"></div>
+          </div>
+          <button class="btn btn-primary admin-only" onclick="openWorldModal()">✏️ 編輯世界觀設定</button>
+        </div>
+        <blockquote class="quote-box" id="worldMottoDisplay" style="margin-top:0.5rem;"></blockquote>
+        <p class="bio-text" id="worldSummaryDisplay" style="margin-bottom:0;"></p>
+      </div>
+
+      <!-- 01 / World Laws -->
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">WORLD LORE 01 · ARCANE &amp; MARTIAL LAWS</div>
+          <h2 class="sec-title">世界法則與劍與魔法體系</h2>
+        </div>
+      </div>
+      <div class="world-grid-2" id="worldLawsGrid"></div>
+
+      <!-- 02 / Regions -->
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">WORLD LORE 02 · REALMS &amp; LANDMARKS</div>
+          <h2 class="sec-title">地理國度與關鍵地標</h2>
+        </div>
+      </div>
+      <div class="world-grid-2" id="worldRegionsGrid"></div>
+
+      <!-- 03 / Factions -->
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">WORLD LORE 03 · GUILDS &amp; ORDERS</div>
+          <h2 class="sec-title">主要勢力與騎士團／魔法結社</h2>
+        </div>
+      </div>
+      <div class="world-grid-2" id="worldFactionsGrid"></div>
+
+      <!-- 04 / Glossary -->
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">WORLD LORE 04 · ARCANE LEXICON</div>
+          <h2 class="sec-title">奇幻專有名詞與魔法詞典</h2>
+        </div>
+        <div class="glossary-search-bar" style="margin-bottom:0; width:100%; max-width:300px;">
+          <input type="text" id="glossarySearchInput" placeholder="🔍 搜尋魔導名詞、金屬、階級..." oninput="renderWorldView()" />
+        </div>
+      </div>
+      <div class="world-grid-2" id="worldGlossaryGrid"></div>
+    </section>
   </main>
 
   <footer>
-    ASTRAL CHRONICLES ARCHIVE · v1.0.2 · 原創角色設定與群像關聯資料庫
+    ELDENCIA CHRONICLES ARCHIVE · v1.1.0 · 劍與魔法原創角色與世界觀編年資料庫
   </footer>
 
   <!-- Modal 1: Admin Login -->
@@ -1338,15 +1506,15 @@
         <div class="field">
           <label>關係性質分類</label>
           <select id="qrType">
-            <option value="trust">友好信賴</option>
-            <option value="business">商業合作 / 委託</option>
+            <option value="trust">戰友信賴</option>
+            <option value="business">委託 / 鍛造合作</option>
             <option value="rival">對立警戒</option>
-            <option value="secret">過去淵源 / 秘密</option>
+            <option value="secret">禁忌淵源 / 師徒</option>
           </select>
         </div>
         <div class="field">
           <label>關係簡稱標籤（顯示於星圖）</label>
-          <input type="text" id="qrLabel" placeholder="例：專屬維修師 / 宿敵" />
+          <input type="text" id="qrLabel" placeholder="例：專屬鍛造師 / 宿敵" />
         </div>
       </div>
       <div class="field" style="margin-bottom:0.75rem;">
@@ -1358,8 +1526,8 @@
         <textarea id="qrBtoA" placeholder="描述對方如何看待目前角色..."></textarea>
       </div>
       <div class="field" style="margin-bottom:1.1rem;">
-        <label>關鍵共同事件 / 備註</label>
-        <input type="text" id="qrEvent" placeholder="例：星曆 214 年鐘樓停擺事件" />
+        <label>關鍵共同戰役 / 備註</label>
+        <input type="text" id="qrEvent" placeholder="例：聖火曆 840 年灰燼峽谷防衛戰" />
       </div>
       <div style="display:flex; justify-content:space-between; gap:0.5rem;">
         <button class="btn btn-danger" id="qrDeleteBtn" onclick="deleteQuickRel()">🗑️ 刪除此關係</button>
@@ -1381,7 +1549,7 @@
       <input type="hidden" id="qtIndex" value="-1" />
       <div class="field" style="margin-bottom:0.8rem;">
         <label>彩蛋標題</label>
-        <input type="text" id="qtTitle" placeholder="例：隨身攜帶的懷錶秘密" />
+        <input type="text" id="qtTitle" placeholder="例：大劍劍柄裡的聖徽秘密" />
       </div>
       <div class="field" style="margin-bottom:1.1rem;">
         <label>彩蛋詳細內容</label>
@@ -1397,7 +1565,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: Full Character Editor -->
+  <!-- Modal 4: Full Character Editor (Sword & Sorcery Edition) -->
   <div class="modal-backdrop" id="charModal">
     <div class="modal">
       <div class="modal-head">
@@ -1405,23 +1573,27 @@
         <button class="btn btn-sm" onclick="closeModal('charModal')">✕</button>
       </div>
 
-      <div class="form-sec-title" style="margin-top:0;">01 / 基本檔案與簡介</div>
+      <div class="form-sec-title" style="margin-top:0;">01 / 冒險者基本檔案、屬性與裝備</div>
       <div class="form-grid">
         <div class="field">
           <label>角色名稱（中文）</label>
           <input type="text" id="fName" />
         </div>
         <div class="field">
-          <label>英文 / 代號名稱</label>
+          <label>英文 / 稱號</label>
           <input type="text" id="fEnName" />
         </div>
         <div class="field">
-          <label>檔案編號 / 頭銜副標</label>
-          <input type="text" id="fCode" placeholder="ARCHIVE NO. 07 · 觀星台學徒" />
+          <label>公會登錄編號 / 稱號副標</label>
+          <input type="text" id="fCode" placeholder="GUILD ARCHIVE NO. 07 · 秘銀級劍士" />
         </div>
         <div class="field">
-          <label>標籤（以逗號分隔）</label>
-          <input type="text" id="fTags" placeholder="機械師, 失眠症, 甜食控" />
+          <label>魔法屬性適性（逗號分隔，如：火, 光, 冰, 風, 雷, 闇, 地, 自然）</label>
+          <input type="text" id="fElements" placeholder="火, 光" />
+        </div>
+        <div class="field full">
+          <label>角色特徵標籤（以逗號分隔）</label>
+          <input type="text" id="fTags" placeholder="重劍士, 龍血後裔, 路癡, 烤肉大師" />
         </div>
         <div class="field full">
           <label>角色代表台詞</label>
@@ -1432,20 +1604,28 @@
           <textarea id="fBio"></textarea>
         </div>
         <div class="field">
+          <label>種族 / 血統</label>
+          <input type="text" id="fRace" placeholder="人類 / 高等精靈 / 山丘矮人" />
+        </div>
+        <div class="field">
           <label>年齡 / 外觀年齡</label>
-          <input type="text" id="fAge" />
+          <input type="text" id="fAge" placeholder="22 歲" />
         </div>
         <div class="field">
-          <label>身高 / 體型</label>
-          <input type="text" id="fHeight" />
+          <label>主修職業 / 位階</label>
+          <input type="text" id="fClass" placeholder="聖殿騎士 / 大魔導士" />
         </div>
         <div class="field">
-          <label>所屬陣營 / 職業</label>
-          <input type="text" id="fFaction" />
+          <label>所屬陣營 / 公會</label>
+          <input type="text" id="fFaction" placeholder="王國白銀騎士團" />
         </div>
         <div class="field">
-          <label>能力 / 專長武器</label>
-          <input type="text" id="fAbility" />
+          <label>⚔️ 主武器 / 法器</label>
+          <input type="text" id="fWeapon" placeholder="炎紋大劍「餘燼」" />
+        </div>
+        <div class="field">
+          <label>🛡️ 防具 / 聖遺物飾品</label>
+          <input type="text" id="fArmor" placeholder="秘銀鎖子甲、熾天使護符" />
         </div>
       </div>
 
@@ -1464,17 +1644,17 @@
       </div>
       <div id="traitsEditorList"></div>
 
-      <div class="form-sec-title">04 / 六維能力數值（0 - 100）</div>
+      <div class="form-sec-title">04 / 戰鬥與魔導六維能力數值（0 - 100）</div>
       <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
-        <div class="field"><label>武力 / 輸出</label><input type="number" id="s0" min="0" max="100" /></div>
-        <div class="field"><label>智謀 / 解析</label><input type="number" id="s1" min="0" max="100" /></div>
-        <div class="field"><label>敏捷 / 機動</label><input type="number" id="s2" min="0" max="100" /></div>
-        <div class="field"><label>交涉 / 魅力</label><input type="number" id="s3" min="0" max="100" /></div>
-        <div class="field"><label>韌性 / 防禦</label><input type="number" id="s4" min="0" max="100" /></div>
-        <div class="field"><label>星源 / 異能</label><input type="number" id="s5" min="0" max="100" /></div>
+        <div class="field"><label>⚔️ 物理攻擊</label><input type="number" id="s0" min="0" max="100" /></div>
+        <div class="field"><label>🔮 魔法威力</label><input type="number" id="s1" min="0" max="100" /></div>
+        <div class="field"><label>💨 敏捷迴避</label><input type="number" id="s2" min="0" max="100" /></div>
+        <div class="field"><label>🛡️ 物理防禦</label><input type="number" id="s3" min="0" max="100" /></div>
+        <div class="field"><label>✨ 魔法抗性</label><input type="number" id="s4" min="0" max="100" /></div>
+        <div class="field"><label>💧 魔力總量 (MP)</label><input type="number" id="s5" min="0" max="100" /></div>
       </div>
 
-      <div class="form-sec-title">05 / 生平時間線與設定小彩蛋（Trivia）</div>
+      <div class="form-sec-title">05 / 冒險時間線與設定小彩蛋（Trivia）</div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
         <label>時間線事件列表</label>
         <button class="btn btn-sm" type="button" onclick="addTimelineEditorRow()">＋ 新增時間線</button>
@@ -1497,7 +1677,74 @@
     </div>
   </div>
 
-  <!-- Modal 5: Custom Confirm Dialog -->
+  <!-- Modal 5: Worldbuilding Editor -->
+  <div class="modal-backdrop" id="worldModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">🌍 編輯世界觀檔案設定</div>
+        <button class="btn btn-sm" onclick="closeModal('worldModal')">✕</button>
+      </div>
+
+      <div class="form-sec-title" style="margin-top:0;">01 / 大陸總覽與紀年曆法</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>世界 / 大陸名稱</label>
+          <input type="text" id="wTitle" />
+        </div>
+        <div class="field">
+          <label>紀年曆法與當前年代</label>
+          <input type="text" id="wEra" />
+        </div>
+        <div class="field full">
+          <label>世界主題標籤（逗號分隔）</label>
+          <input type="text" id="wTags" />
+        </div>
+        <div class="field full">
+          <label>世界箴言 / 史詩引言</label>
+          <input type="text" id="wMotto" />
+        </div>
+        <div class="field full">
+          <label>大陸歷史與背景總覽</label>
+          <textarea id="wSummary"></textarea>
+        </div>
+      </div>
+
+      <div class="form-sec-title">02 / 世界法則與魔法體系</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <label>元素相剋、魔力迴路、鍛造與公會制度等規則</label>
+        <button class="btn btn-sm" type="button" onclick="addWorldRow('wLawsList', 'law')">＋ 新增法則</button>
+      </div>
+      <div id="wLawsList"></div>
+
+      <div class="form-sec-title">03 / 地理國度與關鍵地標</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <label>王都、魔法塔、地下城與迷宮領域</label>
+        <button class="btn btn-sm" type="button" onclick="addWorldRow('wRegionsList', 'region')">＋ 新增區域</button>
+      </div>
+      <div id="wRegionsList"></div>
+
+      <div class="form-sec-title">04 / 主要勢力與組織派系</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <label>騎士團、魔法結社、矮人工會與秘法組織</label>
+        <button class="btn btn-sm" type="button" onclick="addWorldRow('wFactionsList', 'faction')">＋ 新增勢力</button>
+      </div>
+      <div id="wFactionsList"></div>
+
+      <div class="form-sec-title">05 / 奇幻專有名詞與魔法詞典</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+        <label>魔導礦石、禁咒、階級稱號與道具名詞</label>
+        <button class="btn btn-sm" type="button" onclick="addWorldRow('wGlossaryList', 'glossary')">＋ 新增詞條</button>
+      </div>
+      <div id="wGlossaryList"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.4rem; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+        <button class="btn" onclick="closeModal('worldModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveWorldForm()">儲存世界觀並同步雲端</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Custom Confirm Dialog -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal modal-sm">
       <div class="modal-head">
@@ -1533,349 +1780,501 @@
     const db = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     // =========================================================================
-    // 2. 推薦主題色系庫（8 組和諧配色）
+    // 2. 魔法屬性視覺樣式對照與推薦主題色系庫
     // =========================================================================
+    const ELEMENT_STYLES = {
+      '火': { icon: '🔥', color: '#F97316', bg: 'rgba(249, 115, 22, 0.16)' },
+      '炎': { icon: '🔥', color: '#F97316', bg: 'rgba(249, 115, 22, 0.16)' },
+      '冰': { icon: '❄️', color: '#38BDF8', bg: 'rgba(56, 189, 248, 0.16)' },
+      '水': { icon: '💧', color: '#0EA5E9', bg: 'rgba(14, 165, 233, 0.16)' },
+      '風': { icon: '🍃', color: '#34D399', bg: 'rgba(52, 211, 153, 0.16)' },
+      '雷': { icon: '⚡', color: '#FACC15', bg: 'rgba(250, 204, 21, 0.16)' },
+      '光': { icon: '✨', color: '#FDE047', bg: 'rgba(253, 224, 71, 0.16)' },
+      '星輝': { icon: '🌟', color: '#C084FC', bg: 'rgba(192, 132, 252, 0.16)' },
+      '闇': { icon: '🌑', color: '#A855F7', bg: 'rgba(168, 85, 247, 0.16)' },
+      '暗': { icon: '🌑', color: '#A855F7', bg: 'rgba(168, 85, 247, 0.16)' },
+      '地': { icon: '⛰️', color: '#D97706', bg: 'rgba(217, 119, 6, 0.16)' },
+      '自然': { icon: '🌿', color: '#10B981', bg: 'rgba(16, 185, 129, 0.16)' }
+    };
+
+    function getElementBadgeHtml(rawElem) {
+      const key = rawElem.trim();
+      const matched = Object.keys(ELEMENT_STYLES).find(k => key.includes(k));
+      const st = matched ? ELEMENT_STYLES[matched] : { icon: '🔮', color: '#94A3B8', bg: 'rgba(148,163,184,0.16)' };
+      return `<span class="elem-badge" style="color:${st.color}; background:${st.bg};">${st.icon} ${escapeHtml(key)}屬性</span>`;
+    }
+
     const PALETTE_PRESETS = [
       {
-        name: '星夜琥珀金',
+        name: '聖焰緋紅金',
         accent: '#F59E0B',
         swatches: [
-          { label: '主代表色', hex: '#F59E0B' },
-          { label: '瞳色高光', hex: '#FDE68A' },
-          { label: '服飾基調', hex: '#292524' },
-          { label: '星軌光暈', hex: '#D97706' }
+          { label: '聖火主色', hex: '#F59E0B' },
+          { label: '熾金瞳色', hex: '#FDE68A' },
+          { label: '重鎧玄鐵', hex: '#292524' },
+          { label: '餘燼緋紅', hex: '#DC2626' }
         ]
       },
       {
-        name: '賽博霓虹青',
-        accent: '#06B6D4',
-        swatches: [
-          { label: '主代表色', hex: '#06B6D4' },
-          { label: '義眼螢光', hex: '#67E8F9' },
-          { label: '裝甲暗灰', hex: '#1E293B' },
-          { label: '電弧點綴', hex: '#0284C7' }
-        ]
-      },
-      {
-        name: '忘川緋紅櫻',
-        accent: '#F43F5E',
-        swatches: [
-          { label: '主代表色', hex: '#F43F5E' },
-          { label: '朱砂眼影', hex: '#FDA4AF' },
-          { label: '羽織墨黑', hex: '#18181B' },
-          { label: '彼岸金箔', hex: '#FB7185' }
-        ]
-      },
-      {
-        name: '極地冰川藍',
+        name: '白銀霜月藍',
         accent: '#38BDF8',
         swatches: [
-          { label: '主代表色', hex: '#38BDF8' },
-          { label: '霜晶瞳色', hex: '#BAE6FD' },
-          { label: '軍裝深藍', hex: '#0F172A' },
-          { label: '寒霧微光', hex: '#0EA5E9' }
+          { label: '冰晶主色', hex: '#38BDF8' },
+          { label: '星詠銀髮', hex: '#E0F2FE' },
+          { label: '高塔夜藍', hex: '#0F172A' },
+          { label: '奧術輝光', hex: '#818CF8' }
         ]
       },
       {
-        name: '森語翡翠綠',
+        name: '矮人熔爐琥珀',
+        accent: '#D97706',
+        swatches: [
+          { label: '秘銀熔金', hex: '#D97706' },
+          { label: '符文赤橙', hex: '#FB923C' },
+          { label: '黑曜鍛鐵', hex: '#1C1917' },
+          { label: '精鋼冷銀', hex: '#94A3B8' }
+        ]
+      },
+      {
+        name: '暗夜疾風翠',
+        accent: '#34D399',
+        swatches: [
+          { label: '疾風翠綠', hex: '#34D399' },
+          { label: '月影銀紫', hex: '#C4B5FD' },
+          { label: '夜行斗篷', hex: '#111827' },
+          { label: '毒刃幽光', hex: '#059669' }
+        ]
+      },
+      {
+        name: '翡翠聖林綠',
         accent: '#10B981',
         swatches: [
-          { label: '主代表色', hex: '#10B981' },
-          { label: '藥草瑩光', hex: '#6EE7B7' },
-          { label: '林間深苔', hex: '#14261C' },
-          { label: '琥珀樹脂', hex: '#34D399' }
+          { label: '世界樹綠', hex: '#10B981' },
+          { label: '晨露瑩光', hex: '#6EE7B7' },
+          { label: '古森深苔', hex: '#064E3B' },
+          { label: '聖光暖金', hex: '#FCD34D' }
         ]
       },
       {
-        name: '星雲幻紫',
+        name: '深淵黑鴉紫',
         accent: '#A855F7',
         swatches: [
-          { label: '主代表色', hex: '#A855F7' },
-          { label: '虛空虹彩', hex: '#D8B4FE' },
-          { label: '夜幕深紫', hex: '#1E1B4B' },
-          { label: '星塵洋紅', hex: '#C084FC' }
+          { label: '禁忌深紫', hex: '#A855F7' },
+          { label: '雷鳴蒼紫', hex: '#D8B4FE' },
+          { label: '鴉羽墨黑', hex: '#18181B' },
+          { label: '咒印赤紅', hex: '#F43F5E' }
         ]
       },
       {
-        name: '古典玫瑰金',
-        accent: '#FB923C',
+        name: '薔薇決鬥士',
+        accent: '#F43F5E',
         swatches: [
-          { label: '主代表色', hex: '#FB923C' },
-          { label: '香檳珍珠', hex: '#FED7AA' },
-          { label: '可可絨布', hex: '#2C1E1A' },
-          { label: '赤陶夕暉', hex: '#EA580C' }
+          { label: '緋紅劍氣', hex: '#F43F5E' },
+          { label: '櫻華淡粉', hex: '#FDA4AF' },
+          { label: '宮廷絲絨', hex: '#1F172A' },
+          { label: '鍍金護手', hex: '#FBBF24' }
         ]
       },
       {
-        name: '純白聖輝',
+        name: '聖殿純白輝',
         accent: '#E2E8F0',
         swatches: [
-          { label: '主代表色', hex: '#E2E8F0' },
-          { label: '晨曦白金', hex: '#FEF08A' },
-          { label: '銀灰聖袍', hex: '#334155' },
-          { label: '蒼穹微藍', hex: '#94A3B8' }
+          { label: '神聖銀白', hex: '#E2E8F0' },
+          { label: '晨曦聖光', hex: '#FEF08A' },
+          { label: '祭司灰藍', hex: '#334155' },
+          { label: '蒼穹天藍', hex: '#7DD3FC' }
         ]
       }
     ];
 
     // =========================================================================
-    // 3. 預設 6 位群像角色與 7 組雙向關聯資料（含豐富 5 軸雙極性格）
+    // 3. 預設劍與魔法世界觀與 6 位奇幻角色資料
     // =========================================================================
+    const DEFAULT_WORLD = {
+      title: '艾爾登西亞大陸（Eldencia）',
+      era: '紀年曆法：聖火曆 842 年 · 魔導復興紀元',
+      tags: ['劍與魔法', '七大元素迴路', '冒險者公會', '古代遺蹟迷宮', '秘銀鍛造'],
+      motto: '「當鋼鐵銘刻古老符文，星辰便會回應凡人揮劍的意志。」',
+      summary: '艾爾登西亞是一座由「世界樹根脈」與「七大元素地脈」交織而成的奇幻大陸。三百年前終結「深淵魔潮」的英雄時代已成史詩，如今各國在王都聖輝城與白銀魔法高塔的制衡下維持著脆弱和平。然而，邊境古神遺蹟近期再度湧現異常魔力潮汐，吸引無數劍士、魔導士與自由冒險者踏上征途。',
+      laws: [
+        {
+          title: '七大元素迴路與屬性相剋',
+          badge: '魔法法則',
+          desc: '萬物皆流淌著「火、冰、風、雷、地、光、闇」七種以太魔力。施法者需透過詠唱或魔導器引導迴路；其中自然四元素循環相剋，光與闇則呈現高風險的雙向湮滅效應。'
+        },
+        {
+          title: '秘銀鍛造與符文附魔工藝',
+          badge: '武具鍛造',
+          desc: '純物理兵器難以傷及高階魔物靈體，工匠需在精鋼中熔入「秘銀」或「星鐵」，並由符文師刻寫屬性迴路，使劍刃能承受鬥氣爆發與元素附魔。'
+        },
+        {
+          title: '冒險者公會七階評級制',
+          badge: '社會秩序',
+          desc: '大陸各國共同承認的佣兵與探索體系，由低至高分為「黑鐵、青銅、白銀、黃金、秘銀、星耀、傳說」七階，依討伐實績與遺蹟解析貢獻晉升。'
+        },
+        {
+          title: '魔力過載與「灰燼反噬」',
+          badge: '禁忌代價',
+          desc: '若強行透支超越自身魔力上限的禁咒，施法者體表的魔力迴路會結晶化並逐步剝奪感官，唯有翡翠聖林的「世界樹露水」能延緩侵蝕。'
+        }
+      ],
+      regions: [
+        {
+          title: '王都·聖輝城（Aurelia）',
+          badge: '人類王國首都',
+          desc: '建於白色巨岩之上的陽光之都，擁有大陸最宏偉的聖殿大教堂與王國騎士團總部，城牆外環繞著繁華的冒險者公會總會與市集。'
+        },
+        {
+          title: '白銀魔法高塔（Argent Spire）',
+          badge: '極北奧術聖地',
+          desc: '懸浮於永凍冰湖上方的七層結晶高塔，匯聚全大陸最頂尖的魔導士與占星學者，塔底封印著古代星辰觀測儀。'
+        },
+        {
+          title: '鐵爐矮人地下城（Khaz-Moriah）',
+          badge: '地底鍛造重鎮',
+          desc: '深入赤焰山脈地心熔岩層的宏偉地下都市，盛產秘銀礦脈與符文重甲，全大陸八成以上的名劍與魔導武裝皆出自此處。'
+        },
+        {
+          title: '翡翠精靈古森（Sylvanor）',
+          badge: '東南秘境森域',
+          desc: '被永恒迷霧與古樹結界守護的精靈故鄉，世界樹幼苗矗立於森林心臟，外界凡人若無德魯伊引路極易迷失於幻境之中。'
+        }
+      ],
+      factions: [
+        {
+          title: '王國白銀騎士團',
+          badge: '王都正規軍',
+          desc: '效忠於聖輝城王室的精銳重裝騎士團，專精聖光加持與陣地防禦，負責守衛邊境要塞與討伐大型魔物。'
+        },
+        {
+          title: '白銀高塔魔導議會',
+          badge: '奧術研究機構',
+          desc: '主導元素魔法理論與遺蹟封印解讀的最高學術組織，內部對「是否啟用古代禁忌魔導兵器」分為保守與激進兩派。'
+        },
+        {
+          title: '鐵砧符文鍛造行會',
+          badge: '矮人工匠聯盟',
+          desc: '掌握最高階秘銀冶煉與防具附魔技術的工匠組織，與冒險者公會簽有長期武器補給與維修契約。'
+        },
+        {
+          title: '翡翠聖林守護者',
+          badge: '自然德魯伊結社',
+          desc: '由精靈遊俠與自然德魯伊組成的隱密同盟，致力於淨化深淵魔潮帶來的土地腐化與守護世界樹根脈。'
+        }
+      ],
+      glossary: [
+        { term: '秘銀（Mithril）', category: '稀有金屬', desc: '質地輕盈卻堅勝精鋼的銀白色魔法金屬，具備極佳的魔力導通率，是製作高階武器與法杖的核心材料。' },
+        { term: '聖火曆（Ignis Calendar）', category: '紀年曆法', desc: '自初代聖王點燃聖輝城不滅聖火、驅散深淵永夜之年算起的通用曆法，現為第 842 年。' },
+        { term: '魔力迴路（Mana Circuit）', category: '人體構造', desc: '存在於生物體內的無形以太脈絡，決定了一個人天生的元素屬性親和度與魔力儲存上限。' },
+        { term: '深淵魔潮（Abyssal Tide）', category: '災厄現象', desc: '每隔數十年自地脈裂隙湧出的黑霧狂潮，會使周邊野獸狂暴化為魔物，並腐蝕普通鐵器。' },
+        { term: '符文銘刻（Rune Etching）', category: '附魔工藝', desc: '以龍血銀水在武器或盾牌表面繪製古代精靈文字的技術，可賦予裝備「烈焰斬擊」或「魔法反彈」等常駐效果。' },
+        { term: '世界樹露水（Yggdrasil Dew）', category: '傳說藥劑', desc: '僅在滿月之夜凝結於翡翠古森聖樹葉尖的晶瑩靈液，能治癒致命傷勢並淨化魔力過載反噬。' }
+      ]
+    };
+
     const DEFAULT_CHARACTERS = [
       {
-        id: 'shiori',
-        code: 'ARCHIVE NO. 01 · 鐘樓觀星師',
-        name: '星見 栞',
-        enName: 'Shiori Hoshimi',
+        id: 'leon',
+        code: 'GUILD ARCHIVE NO. 01 · 聖殿重劍騎士',
+        name: '里昂·瓦爾哈特',
+        enName: 'Leonhardt Valhart',
         accent: '#F59E0B',
         swatches: [
-          { label: '星砂琥珀', hex: '#F59E0B' },
-          { label: '黃昏金瞳', hex: '#FDE68A' },
-          { label: '觀星絨黑', hex: '#1C1917' },
-          { label: '黃銅齒輪', hex: '#D97706' }
+          { label: '聖火主色', hex: '#F59E0B' },
+          { label: '熾金瞳色', hex: '#FDE68A' },
+          { label: '重鎧玄鐵', hex: '#292524' },
+          { label: '餘燼緋紅', hex: '#DC2626' }
         ],
-        tags: ['鐘錶修復師', '星象觀測', '重度咖啡因', '夜行性'],
-        quote: '「時間從不會真正停擺，它只是躲進了生鏽的擒縱輪裡打盹。」',
-        bio: '駐守於新星港市舊城區「第七觀星鐘樓」的年輕修復師。能透過聽診器辨識機械與星源核心的微弱共鳴，表面溫和從容，實則對任何未解的古代精密構造都有近乎偏執的好奇心。',
-        specs: { age: '21 歲', height: '161 cm', faction: '星曆鐘樓工坊', ability: '星砂共鳴／微觀拆解' },
+        elements: ['火', '光'],
+        tags: ['重劍士', '騎士團新星', '正面突破', '烤肉大師'],
+        quote: '「只要我手中的劍還燃著火焰，就絕不會讓身後的夥伴退後半步！」',
+        bio: '出身於王都邊境沒落騎士家族的年輕劍士，憑藉驚人的劍術天賦與罕見的「火・光」雙屬性鬥氣，破格晉升為王國白銀騎士團先鋒隊長。性格光明磊落、重情重義，在隊伍中總是扛起最前線的破陣重任。',
+        specs: {
+          race: '人類',
+          age: '21 歲',
+          charClass: '聖殿重劍騎士（黃金階）',
+          faction: '王國白銀騎士團',
+          weapon: '炎紋雙手大劍「餘燼」',
+          armor: '秘銀邊飾白銀胸甲、聖火護符'
+        },
         traits: [
-          { left: '感性直覺', right: '精密理性', val: 76, note: '習慣用齒輪齒比與星象軌道推演萬物規律。' },
-          { left: '獨處靜思', right: '群體社交', val: 34, note: '享受深夜閣樓的機械滴答聲，面對大型宴會容易能量耗盡。' },
-          { left: '循規蹈矩', right: '即興冒險', val: 68, note: '一旦遇到未解的古代裝置，會毫不猶豫拋下排程連夜拆解。' },
-          { left: '情感外露', right: '內斂克制', val: 62, note: '語氣總是平穩溫和，真正焦慮時只會默默加快擦拭放大鏡的速度。' },
-          { left: '前線突擊', right: '後方支援', val: 82, note: '不擅長正面肉搏，但能以星砂結界與精密器械精準掌控戰場節奏。' }
+          { left: '感性直覺', right: '精密理性', val: 34, note: '戰場上更信賴千錘百鍊的身體本能與守護夥伴的直覺。' },
+          { left: '獨處靜思', right: '群體社交', val: 82, note: '天生的團隊核心，無論在哪個營地都能迅速和大家打成一片。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 72, note: '雖然身為騎士，但遇到不公之事時常先斬後奏。' },
+          { left: '情感外露', right: '內斂克制', val: 26, note: '喜怒哀樂全寫在臉上，開心與生氣都極具感染力。' },
+          { left: '後方支援', right: '前線突擊', val: 94, note: '標準的熱血先鋒，習慣揮舞大劍直接劈開敵陣防線。' }
         ],
-        stats: [35, 92, 64, 72, 55, 86],
+        stats: [92, 65, 76, 84, 62, 68],
         portrait: '',
         timeline: [
-          { era: '星曆 199 年', cat: 'origin', title: '於舊港鐘樓閣樓被拾獲', desc: '老鐘錶匠在停擺三十年的天文鐘旁發現年幼的栞，身旁僅有一枚刻有逆向星軌的懷錶。', impact: '自幼在齒輪與星圖中長大，對時間流速異常敏感。' },
-          { era: '星曆 211 年', cat: 'turning', title: '修復「永夜天文儀」', desc: '獨自完成被工會判定報廢的古代星象儀，期間左眼因星源反噬留下淡金色虹膜紋路。', impact: '獲得工坊首席修復師資格，並與下城區零件商建立長期合作。' },
-          { era: '星曆 215 年', cat: 'recent', title: '追蹤鐘樓異響事件', desc: '發現每逢新月午夜，港市地下管線便會傳來與自己懷錶同頻的震動。', impact: '開始與治安局及情報屋交換線索。' }
+          { era: '聖火曆 829 年', cat: 'origin', title: '於邊境村落覺醒聖火鬥氣', desc: '八歲時為保護受魔物襲擊的妹妹，徒手握住祖傳斷劍並首次燃起金色火焰。', impact: '被巡邏的白銀騎士團副團長發掘並收為見習生。' },
+          { era: '聖火曆 839 年', cat: 'turning', title: '灰燼峽谷防衛戰一戰成名', desc: '在指揮官負傷的情況下率領二十名新兵死守峽谷三晝夜，斬殺高階魔物「黑曜石像鬼」。', impact: '獲頒聖火勳章並獲贈矮人名匠鍛造的大劍「餘燼」。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '奉命調查古神遺蹟異常魔潮', desc: '與白銀高塔派遣的魔導士賽琳娜組成聯合調查小隊，深入大陸東南迷霧邊境。', impact: '逐漸察覺王國內部隱藏的古老秘辛。' }
         ],
         trivia: [
-          { title: '隨身攜帶三支不同倍率的單片放大鏡', content: '右胸口袋永遠整齊插著 5x、12x 與 30x 黃銅放大鏡，緊張時會無意識擦拭鏡片。' },
-          { title: '手沖咖啡加三顆方糖', content: '雖然自稱品鑑大師，但實際上沒有加滿三顆方糖就喝不下去。' }
+          { title: '營火烤肉有著騎士團公認的職人心得', content: '能精準用火屬性鬥氣控制炭火溫度，連挑食的精靈遊俠都對他的烤鹿排讚不絕口。' },
+          { title: '非常不擅長應付複雜的魔法陣理論', content: '只要賽琳娜開始講解超過三層的術式結構，眼神就會立刻失去焦距。' }
         ]
       },
       {
-        id: 'kaelen',
-        code: 'ARCHIVE NO. 02 · 邊境清道夫',
-        name: 'Kaelen Vance',
-        enName: '凱倫·凡斯',
-        accent: '#06B6D4',
-        swatches: [
-          { label: '電弧霓虹', hex: '#06B6D4' },
-          { label: '義眼冷光', hex: '#67E8F9' },
-          { label: '碳纖風衣', hex: '#0F172A' },
-          { label: '警報冰藍', hex: '#0284C7' }
-        ],
-        tags: ['義體改造', '廢土拾荒', '嘴硬心軟', '重機騎士'],
-        quote: '「別拿報廢零件糊弄我，這條命可是我自己一顆螺絲一顆螺絲拼回來的。」',
-        bio: '活躍於新星港市外圍隔離區的自由清道夫與義體技師。左臂為自行改裝的軍規高周波義肢，熟悉黑市每一條暗巷的規矩，只要報酬合理，連墜毀的軌道衛星殘骸也敢去拆。',
-        specs: { age: '26 歲', height: '184 cm', faction: '第七區自由工會', ability: '高周波義肢／電磁脈衝' },
-        traits: [
-          { left: '謹慎保守', right: '果斷突擊', val: 84, note: '崇尚先破門再談判的硬派作風，遇險時總是一馬當先。' },
-          { left: '輕信他人', right: '高度戒備', val: 78, note: '在黑市打滾多年養成直覺防備，唯獨對少數認可的夥伴毫不設防。' },
-          { left: '情感外露', right: '冷靜克制', val: 66, note: '習慣用毒舌與嘆氣掩飾關心，實際上比誰都記掛同伴安危。' },
-          { left: '遵守體制', right: '自由不羈', val: 89, note: '極度厭惡官僚繁文縟節，只認自己心裡那把江湖道義的尺。' },
-          { left: '理論推演', right: '實戰直覺', val: 81, note: '比起閱讀說明書，更相信扳手敲擊金屬回傳的手感與戰場經驗。' }
-        ],
-        stats: [88, 70, 85, 58, 82, 42],
-        portrait: '',
-        timeline: [
-          { era: '星曆 206 年', cat: 'origin', title: '外環礦區坍塌事故', desc: '在舊工業區救援行動中失去左臂，靠黑市拼裝義肢撿回一命。', impact: '自學義體神經接駁技術，不再依賴大型企業醫療。' },
-          { era: '星曆 212 年', cat: 'turning', title: '與觀星鐘樓簽訂零件供貨約', desc: '為尋找穩定義肢冷卻閥而找上星見栞，意外成為彼此最可靠的技術後盾。', impact: '每週固定前往舊城區喝一杯難喝的甜咖啡。' },
-          { era: '星曆 215 年', cat: 'recent', title: '攔截不明軍用運輸車', desc: '在七號高架橋下截獲刻有「零號實驗體」標記的加密貨櫃。', impact: '捲入港市高層與地下勢力的角力漩渦。' }
-        ],
-        trivia: [
-          { title: '重型機車取名為「沙丁魚罐頭」', content: '車身貼滿防輻射膠帶與二手貼紙，但極速能甩開治安局最新型追擊艇。' },
-          { title: '對毛茸茸的小動物完全沒轍', content: '基地車庫裡養了三隻在廢鐵堆撿到的流浪三花貓。' }
-        ]
-      },
-      {
-        id: 'akane',
-        code: 'ARCHIVE NO. 03 · 忘川茶屋掌櫃',
-        name: '白露 緋音',
-        enName: 'Akane Shiratsuyu',
-        accent: '#F43F5E',
-        swatches: [
-          { label: '彼岸緋紅', hex: '#F43F5E' },
-          { label: '琥珀狐火', hex: '#FDA4AF' },
-          { label: '漆器墨色', hex: '#18181B' },
-          { label: '金箔茶盞', hex: '#FB7185' }
-        ],
-        tags: ['半妖血統', '情報交易', '茶道大師', '笑容腹黑'],
-        quote: '「茶涼了可以再煮，但過了時辰的秘密，可就得用雙倍代價來換囉。」',
-        bio: '在港市新舊交界處經營「忘川茶屋」的神秘店主，實為地下情報網的關鍵樞紐。手持一柄能燃起青白色狐火的紅傘，總以優雅笑意化解危機，沒人能真正看穿她的立場。',
-        specs: { age: '不詳（外觀 23 歲）', height: '167 cm', faction: '忘川茶屋', ability: '幻境煙霧／靈火結界' },
-        traits: [
-          { left: '直率坦白', right: '深藏不露', val: 92, note: '永遠掛著從容微笑，說出的每句話都留有三分餘地。' },
-          { left: '衝動行事', right: '步步為營', val: 86, note: '擅長在茶席談笑間布下棋局，讓對手自願走入圈套。' },
-          { left: '冷漠旁觀', right: '暗中護短', val: 68, note: '嘴上說著等價交換，卻總在無利可圖時默默替落難者撐傘。' },
-          { left: '獨處靜思', right: '群體社交', val: 74, note: '精通察言觀色與交際手腕，能與三教九流自如周旋。' },
-          { left: '正面強攻', right: '智取設局', val: 88, note: '偏好以幻術煙霧與情報差瓦解敵意，非必要不輕易動武。' }
-        ],
-        stats: [74, 89, 80, 96, 60, 91],
-        portrait: '',
-        timeline: [
-          { era: '星曆 180 年', cat: 'origin', title: '忘川茶屋於霧夜開張', desc: '在港市尚未完成填海造陸前便已存在的木造茶屋，見證無數時代更迭。', impact: '成為各路勢力默許的中立談判場所。' },
-          { era: '星曆 213 年', cat: 'turning', title: '收留記憶殘缺的「零號」', desc: '在雨夜後巷救下瀕臨核心過載的少年，以特製安神茶湯穩定其暴走的星源。', impact: '茶屋多了一位沉默寡言的夜班跑堂。' },
-          { era: '星曆 215 年', cat: 'recent', title: '收到匿名的金色邀請函', desc: '信封上印著早已滅絕的舊王室星紋，指向鐘樓地底的封印。', impact: '暗中啟動茶屋地下室的古卷軸檔案。' }
-        ],
-        trivia: [
-          { title: '討厭下雨天卻總是撐著紅傘', content: '紅傘其實是封印靈力的法器，傘骨內側寫滿歷代客人的契約。' },
-          { title: '和菓子鑑賞家', content: '只要送上限定版櫻餅，情報費可以打八折。' }
-        ]
-      },
-      {
-        id: 'soma',
-        code: 'ARCHIVE NO. 04 · 治安局特搜官',
-        name: '夜凪 蒼真',
-        enName: 'Soma Yonagi',
+        id: 'selena',
+        code: 'GUILD ARCHIVE NO. 02 · 白銀高塔大法師',
+        name: '賽琳娜·星詠',
+        enName: 'Selena Astromancer',
         accent: '#38BDF8',
         swatches: [
-          { label: '極光冰藍', hex: '#38BDF8' },
-          { label: '霜銀髮絲', hex: '#BAE6FD' },
-          { label: '特搜深藍', hex: '#0F172A' },
-          { label: '冷鋼配劍', hex: '#0EA5E9' }
+          { label: '冰晶主色', hex: '#38BDF8' },
+          { label: '星詠銀髮', hex: '#E0F2FE' },
+          { label: '高塔夜藍', hex: '#0F172A' },
+          { label: '奧術輝光', hex: '#818CF8' }
         ],
-        tags: ['特搜隊長', '劍術高手', '潔癖強迫症', '原則主義'],
-        quote: '「秩序不是為了束縛自由，而是為了讓無辜的人能在夜晚安心入睡。」',
-        bio: '新星港市特別搜查課最年輕的行動隊長，擅長使用高壓電導太刀「霜切」。表面上嚴格執行法規、對灰色地帶零容忍，卻在多次行動中默許了 Kaelen 與緋音的協助。',
-        specs: { age: '25 歲', height: '181 cm', faction: '港市特搜課', ability: '居合電斬／戰術分析' },
+        elements: ['冰', '星輝'],
+        tags: ['元素魔導士', '星象占卜', '毒舌優等生', '夜貓子'],
+        quote: '「魔法不是奇蹟，而是以魔力為墨、以星軌為紙所書寫的絕對真理。」',
+        bio: '白銀魔法高塔最年輕的七席候補魔導士，精通極寒冰霜魔法與失傳的「星輝隕落」術式。外表冷豔高傲、說話一針見血，實則在戰鬥中會精準計算每一道護盾與控場時機，替前衛隊友鋪平道路。',
+        specs: {
+          race: '半精靈（人類／星精靈混血）',
+          age: '24 歲',
+          charClass: '星詠大魔導士（秘銀階）',
+          faction: '白銀魔法高塔',
+          weapon: '霜月星辰法杖「天穹之淚」',
+          armor: '星絲織錦法袍、永凍藍寶石戒指'
+        },
         traits: [
-          { left: '靈活變通', right: '恪守原則', val: 85, note: '對正義與職責有極高標準，但若法規與無辜者性命衝突會果斷扛責。' },
-          { left: '感性共情', right: '冷靜判斷', val: 81, note: '槍林彈雨中仍能精準計算彈道與撤離路線，極少受情緒干擾。' },
-          { left: '獨斷專行', right: '團隊統御', val: 74, note: '習慣自己扛下最危險的突破口，同時能精準調度特搜小隊協作。' },
-          { left: '情感外露', right: '內斂克制', val: 79, note: '不善言辭表達感謝，往往直接用實際行動替部下與友人善後。' },
-          { left: '後方支援', right: '前線突擊', val: 84, note: '手持電導太刀親自斬開防線，是特搜課最鋒利的尖刀。' }
+          { left: '感性直覺', right: '精密理性', val: 88, note: '凡事講求邏輯與魔力效率，連泡紅茶都要精準計時三分鐘。' },
+          { left: '獨處靜思', right: '群體社交', val: 32, note: '習慣待在觀星書庫研究古籍，對無意義的貴族社交毫無興趣。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 42, note: '偏好按既定戰術推演行動，但為了探尋古代星術遺蹟也敢隻身涉險。' },
+          { left: '情感外露', right: '內斂克制', val: 78, note: '習慣用冷靜甚至略帶毒舌的語氣掩飾對夥伴的擔憂。' },
+          { left: '前線突擊', right: '後方支援', val: 90, note: '在後方構築冰霜結界與廣域星輝砲擊，是隊伍最強大的火力核心。' }
         ],
-        stats: [91, 84, 88, 66, 80, 62],
+        stats: [28, 96, 68, 42, 91, 95],
         portrait: '',
         timeline: [
-          { era: '星曆 208 年', cat: 'origin', title: '以首席成績畢業於中央警官學院', desc: '拒絕總部內勤職位，主動請調至案件最複雜的新星港市。', impact: '迅速成為特搜課王牌戰力。' },
-          { era: '星曆 214 年', cat: 'turning', title: '港口走私案與 Kaelen 交手', desc: '兩人在貨櫃區屋頂交鋒後發現幕後黑手另有其人，最終背對背突圍。', impact: '表面維持通緝警戒，私下建立加密聯絡頻道。' },
-          { era: '星曆 215 年', cat: 'recent', title: '調查高層機密檔案外洩', desc: '發現特搜課資料庫中關於「赫利俄斯計畫」的紀錄遭人刻意抹除。', impact: '開始懷疑內部高層與地下實驗室的關聯。' }
+          { era: '聖火曆 826 年', cat: 'origin', title: '通過白銀高塔百年一遇的星晶試煉', desc: '年僅八歲便同時點亮了冰霜與星輝兩座共鳴水晶，打破高塔百年紀錄。', impact: '成為大魔導長直屬弟子，獲准翻閱禁書區文獻。' },
+          { era: '聖火曆 840 年', cat: 'turning', title: '獨自封印極北冰湖裂隙', desc: '在暴風雪中連續詠唱六小時「絕對零度結界」，成功阻止冰霜巨龍甦醒。', impact: '晉升秘銀階魔導士，但自此落下畏寒體質。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '受議會之命與里昂小隊會合', desc: '攜帶星象羅盤南下調查遺蹟波動，起初嫌棄里昂魯莽，卻在並肩作戰後建立深厚信任。', impact: '發現遺蹟壁畫上刻有與自己法杖同源的星紋。' }
         ],
         trivia: [
-          { title: '辦公桌文件永遠對齊直角', content: '連釘書針的角度都要平行，部下因此不敢隨便放零食在他桌上。' },
-          { title: '其實非常不擅長應付緋音的調侃', content: '每次去忘川茶屋問案，都會被店員端上來的特製苦茶弄得面無表情。' }
+          { title: '身為冰系大法師卻超級怕冷', content: '冬天在營地一定會偷偷湊到里昂的火屬性鬥氣旁邊取暖，被發現還會硬說是在觀察魔力波動。' },
+          { title: '甜食重度依賴者', content: '高強度詠唱消耗大量腦力後，必須吃掉一整盒王都蜂蜜司康才能恢復好心情。' }
         ]
       },
       {
-        id: 'iris',
-        code: 'ARCHIVE NO. 05 · 植物園鍊金師',
-        name: '艾莉絲·維爾德',
-        enName: 'Iris Wilder',
+        id: 'gareth',
+        code: 'GUILD ARCHIVE NO. 03 · 矮人符文鍛造師',
+        name: '加雷斯·鐵砧',
+        enName: 'Gareth Anvilborn',
+        accent: '#D97706',
+        swatches: [
+          { label: '秘銀熔金', hex: '#D97706' },
+          { label: '符文赤橙', hex: '#FB923C' },
+          { label: '黑曜鍛鐵', hex: '#1C1917' },
+          { label: '精鋼冷銀', hex: '#94A3B8' }
+        ],
+        elements: ['地', '炎'],
+        tags: ['符文鍛造', '重裝盾衛', '麥酒豪傑', '愛護兵器'],
+        quote: '「好劍就像好酒，得經過千百次重錘敲打與烈火淬鍊，才配得上真正的戰士！」',
+        bio: '來自鐵爐矮人地下城的符文鍛造大師兼重裝盾衛。左眼戴著能看穿金屬內部魔力流向的「真理單片鏡」，隨身背負巨型符文戰錘與塔盾，既能替隊友當場修復裝備，也能化作鋼鐵壁壘擋下巨龍吐息。',
+        specs: {
+          race: '山丘矮人',
+          age: '68 歲（矮人壯年期）',
+          charClass: '符文鐵匠／重裝盾衛（秘銀階）',
+          faction: '鐵砧符文鍛造行會',
+          weapon: '地脈符文戰錘「碎岩者」',
+          armor: '黑曜秘銀重鎧、符文塔盾「山岳誓約」'
+        },
+        traits: [
+          { left: '感性直覺', right: '精密理性', val: 71, note: '鍛造與銘刻符文時有著毫釐不差的匠人嚴謹。' },
+          { left: '獨處靜思', right: '群體社交', val: 79, note: '最喜歡在酒館裡拍著桌子與冒險者們大口喝麥酒、聊冒險故事。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 48, note: '尊重古老鍛造傳統，但為了尋找傳說級隕鐵礦石會毫不猶豫踏上旅途。' },
+          { left: '情感外露', right: '內斂克制', val: 35, note: '豪爽直率，看到有人不愛惜武器時會當場氣得鬍子直翹。' },
+          { left: '後方支援', right: '前線突擊', val: 85, note: '舉起符文塔盾便是最堅不可摧的移動堡壘。' }
+        ],
+        stats: [86, 54, 42, 96, 78, 58],
+        portrait: '',
+        timeline: [
+          { era: '聖火曆 810 年', cat: 'origin', title: '通過鐵爐城「百日試煉鍛造」', desc: '在無外援情況下於地心熔爐連續鍛造百日，打造出第一柄秘銀符文戰錘。', impact: '獲得行會大師稱號與「鐵砧」姓氏。' },
+          { era: '聖火曆 839 年', cat: 'turning', title: '為里昂鍛造大劍「餘燼」', desc: '賞識年輕騎士的覺悟，破例使用珍藏多年的赤龍鱗粉融入劍身。', impact: '自此成為里昂小隊的專屬裝備顧問與隨行盾衛。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '追尋「星辰隕鐵」下落', desc: '聽聞東南古神遺蹟出現天外隕鐵礦脈，欣然加入遠征隊同行。', impact: '著手研究古代失傳的第七重符文銘刻法。' }
+        ],
+        trivia: [
+          { title: '每天早上花二十分鐘保養雙辮鬍子', content: '鬍子上扣著的兩枚黃銅環其實是微型儲物魔導具，裡面裝滿備用螺絲與磨刀石。' },
+          { title: '對精靈族的輕巧弓箭總愛挑三揀四', content: '嘴上嫌棄莉莉絲的木弓太纖細，卻偷偷替她的短匕重新淬火附魔。' }
+        ]
+      },
+      {
+        id: 'lilith',
+        code: 'GUILD ARCHIVE NO. 04 · 暗夜精靈遊俠',
+        name: '莉莉絲·影織',
+        enName: 'Lilith Shadowweave',
+        accent: '#34D399',
+        swatches: [
+          { label: '疾風翠綠', hex: '#34D399' },
+          { label: '月影銀紫', hex: '#C4B5FD' },
+          { label: '夜行斗篷', hex: '#111827' },
+          { label: '毒刃幽光', hex: '#059669' }
+        ],
+        elements: ['風', '闇'],
+        tags: ['神射手', '暗影潛行', '偵察斥候', '冷面笑匠'],
+        quote: '「風會告訴我獵物的呼吸頻率，而陰影會替我遞出最後一箭。」',
+        bio: '游走於大陸灰色地帶的暗夜精靈遊俠兼自由情報斥候。擅長操縱疾風箭術與暗影步法，能在百步之外精準射穿魔物核心，也能無聲無息潛入重兵把守的遺蹟密室解除機關。',
+        specs: {
+          race: '暗夜精靈',
+          age: '112 歲（精靈青年期）',
+          charClass: '暗影遊俠／斥候（黃金階）',
+          faction: '自由冒險者公會',
+          weapon: '翠風長弓「夜鶯」、雙生暗影短匕',
+          armor: '月影絲絨輕甲、風精靈羽靴'
+        },
+        traits: [
+          { left: '感性直覺', right: '精密理性', val: 68, note: '擅長觀察地形風向與敵方破綻，總能冷靜找出最省力的撤退與狙擊路線。' },
+          { left: '獨處靜思', right: '群體社交', val: 38, note: '習慣在樹梢或屋簷獨自守夜，偶爾會用冷幽默吐槽隊友。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 76, note: '不受任何王國律法束縛，只要報酬與直覺對味就敢接下委託。' },
+          { left: '情感外露', right: '內斂克制', val: 74, note: '表面一副事不關己的慵懶模樣，關鍵時刻卻總能準時出現救援。' },
+          { left: '後方支援', right: '前線突擊', val: 58, note: '既能遠程狙擊掩護，也能拔出雙匕切入敵方後排進行暗殺。' }
+        ],
+        stats: [82, 74, 96, 48, 64, 70],
+        portrait: '',
+        timeline: [
+          { era: '聖火曆 815 年', cat: 'origin', title: '離開地下暗夜精靈城邦', desc: '厭倦了族內封閉的長老制度，獨自帶著長弓踏上地表世界旅行。', impact: '精通大陸各國暗語與野外生存技巧。' },
+          { era: '聖火曆 841 年', cat: 'turning', title: '受雇為里昂與賽琳娜的遺蹟嚮導', desc: '原本只是看中高額委託金，卻在迷宮崩塌時被里昂與加雷斯拼死救出。', impact: '正式成為小隊不可或缺的斥候與遠程主力。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '追蹤黑鴉結社的神秘線索', desc: '在古代遺蹟外圍發現疑似宮廷魔導士維克多留下的暗雷印記。', impact: '暗中展開對黑鴉結社動向的雙重偵察。' }
+        ],
+        trivia: [
+          { title: '擁有驚人的動態視力與睡眠習慣', content: '無論在多顛簸的馬車上都能三秒入睡，但只要方圓五十公尺內有殺氣就會瞬間睜眼。' },
+          { title: '對閃亮亮的寶石沒有抵抗力', content: '每次探索迷宮開寶箱時，眼睛都會比平時亮上一倍。' }
+        ]
+      },
+      {
+        id: 'elena',
+        code: 'GUILD ARCHIVE NO. 05 · 翡翠聖林德魯伊',
+        name: '艾琳娜·晨露',
+        enName: 'Elena Morningdew',
         accent: '#10B981',
         swatches: [
-          { label: '森語翡翠', hex: '#10B981' },
-          { label: '孢子螢光', hex: '#6EE7B7' },
-          { label: '溫室墨綠', hex: '#064E3B' },
-          { label: '琥珀藥瓶', hex: '#34D399' }
+          { label: '世界樹綠', hex: '#10B981' },
+          { label: '晨露瑩光', hex: '#6EE7B7' },
+          { label: '古森深苔', hex: '#064E3B' },
+          { label: '聖光暖金', hex: '#FCD34D' }
         ],
-        tags: ['植物鍊金', '溫室管理員', '天然呆', '醫療支援'],
-        quote: '「這株夜光蕨說它今天心情很好，願意分你三滴治癒露水喔！」',
-        bio: '管理空中穹頂植物園的藥劑鍊金師，能與變異星源植物溝通並提煉高效治療藥劑。平日迷迷糊糊常在溫室裡迷路，但只要進入調藥狀態就會展現驚人的專注力。',
-        specs: { age: '20 歲', height: '156 cm', faction: '穹頂生態研究所', ability: '孢子治癒／毒理中和' },
+        elements: ['自然', '光'],
+        tags: ['森之德魯伊', '群體治癒', '精靈使者', '天然呆'],
+        quote: '「別怕，風與森林都站在我們這邊，傷痛很快就會隨晨露消散。」',
+        bio: '來自翡翠精靈古森的見習大德魯伊，能傾聽植物與森林精靈的低語，施展大範圍治癒魔法與藤蔓束縛結界。溫柔善良、極具包容力，是冒險隊伍在險境中最安心的生命守護者。',
+        specs: {
+          race: '森林精靈',
+          age: '95 歲（精靈少女期）',
+          charClass: '自然德魯伊／聖癒師（黃金階）',
+          faction: '翡翠聖林守護者',
+          weapon: '世界樹嫩枝法杖「萌芽」',
+          armor: '翡翠葉紋祭司袍、晨露精靈吊墜'
+        },
         traits: [
-          { left: '天然隨性', right: '嚴謹計算', val: 44, note: '日常行事全憑直覺與植物的低語，唯有在調配藥劑比例時精確到毫克。' },
-          { left: '內向害羞', right: '熱情友善', val: 83, note: '對所有生命抱持真誠善意，能輕鬆融化冷漠之人的心防。' },
-          { left: '攻擊傾向', right: '守護支援', val: 95, note: '完全沒有傷害他人的念頭，全心專注於治癒與淨化毒素。' },
-          { left: '悲觀多慮', right: '樂觀正向', val: 88, note: '就算在廢墟裡發現一株小草也能開心一整天，是團隊的太陽。' },
-          { left: '前線突擊', right: '後方支援', val: 91, note: '依靠孢子結界與治療露水在後方維繫全隊續航力。' }
+          { left: '感性直覺', right: '精密理性', val: 38, note: '憑藉與自然萬物的共鳴感知危機，總是優先照顧他人感受。' },
+          { left: '獨處靜思', right: '群體社交', val: 76, note: '對所有生命抱持真誠善意，連兇猛的魔獸幼崽都會親近她。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 45, note: '遵循自然平衡的古老教誨，為了淨化腐化土地勇敢離開古森。' },
+          { left: '情感外露', right: '內斂克制', val: 32, note: '關心隊友時會直接衝上前施放治癒術，完全藏不住擔憂。' },
+          { left: '前線突擊', right: '後方支援', val: 95, note: '專精群體治癒、淨化異常狀態與自然結界，是團隊的續航核心。' }
         ],
-        stats: [30, 86, 58, 84, 65, 89],
+        stats: [25, 82, 62, 56, 88, 92],
         portrait: '',
         timeline: [
-          { era: '星曆 210 年', cat: 'origin', title: '培育出第一株「星露草」', desc: '在污染土壤中成功馴化能淨化星源毒素的稀有蕨類。', impact: '獲頒青年鍊金獎章並接管三號溫室。' },
-          { era: '星曆 213 年', cat: 'turning', title: '為星見栞調配護眼藥水', desc: '解決了栞長期在微光下修錶導致的星源視覺疲勞。', impact: '兩人成為每週交換甜點與草藥茶的閨蜜。' },
-          { era: '星曆 215 年', cat: 'recent', title: '檢測到不明結晶花粉', desc: '在從七號高架橋帶回的樣本中發現與人類神經共鳴的合成孢子。', impact: '全力協助分析零號體內的異常波動。' }
+          { era: '聖火曆 820 年', cat: 'origin', title: '獲世界樹幼苗賜予「晨露印記」', desc: '在聖林祭典中喚醒沉睡百年的光精靈，成為新一代自然守護者候選。', impact: '獲得操縱世界樹治癒露水的天賦。' },
+          { era: '聖火曆 841 年', cat: 'turning', title: '走出迷霧森林尋找淨化之法', desc: '察覺世界樹根脈傳來深淵腐化的哀鳴，奉長老之命前往人類國度尋找源頭。', impact: '在王都近郊治癒了負傷的里昂小隊並正式入隊。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '與賽琳娜共同解析古代結界', desc: '發現古神遺蹟的封印需要「自然聖光」與「星輝奧術」雙重共鳴才能開啟。', impact: '成為解開遺蹟核心秘密的關鍵鑰匙。' }
         ],
         trivia: [
-          { title: '帽子裡住著一隻會發光的蒲公英精靈', content: '精靈名叫「毛球」，心情好時會飄出淡淡薄荷香。' },
-          { title: '方向感極差', content: '從植物園走到對街的車站也能迷路二十分鐘。' }
+          { title: '法杖頂端住著一隻會發光的葉精靈「露比」', content: '露比喜歡停在加雷斯的頭盔上打盹，心情好時會撒下恢復體力的金粉。' },
+          { title: '在人類城市裡方向感為零', content: '只要離開有樹木的地方就會迷路，出門買草藥必須由莉莉絲或里昂帶路。' }
         ]
       },
       {
-        id: 'helios',
-        code: 'ARCHIVE NO. 06 · 觀測者零號',
-        name: '赫利俄斯 / 零號',
-        enName: 'Helios · Unit 00',
+        id: 'victor',
+        code: 'GUILD ARCHIVE NO. 06 · 宮廷禁忌魔導士',
+        name: '維克多·黑鴉',
+        enName: 'Victor Ravenhurst',
         accent: '#A855F7',
         swatches: [
-          { label: '星雲幻紫', hex: '#A855F7' },
-          { label: '虛空銀紫', hex: '#D8B4FE' },
-          { label: '深淵夜幕', hex: '#1E1B4B' },
-          { label: '星核微光', hex: '#C084FC' }
+          { label: '禁忌深紫', hex: '#A855F7' },
+          { label: '雷鳴蒼紫', hex: '#D8B4FE' },
+          { label: '鴉羽墨黑', hex: '#18181B' },
+          { label: '咒印赤紅', hex: '#F43F5E' }
         ],
-        tags: ['記憶殘缺', '星源核心', '沉默寡言', '茶屋夜班'],
-        quote: '「我的名字是一串編號，直到她在雨夜遞給我那杯熱茶。」',
-        bio: '從舊時代地下研究所甦醒的神秘少年，體內封存著足以驅動整座鐘樓的高純度星源核心。目前在忘川茶屋擔任夜班助手，正在一點一滴學習人類的情感與日常常識。',
-        specs: { age: '外貌 18 歲', height: '175 cm', faction: '忘川茶屋（暫居）', ability: '重力場展開／星源吞噬' },
+        elements: ['闇', '雷'],
+        tags: ['禁忌魔導', '煉金術士', '亦正亦邪', '遺蹟學者'],
+        quote: '「光明只能照亮眼前三步，唯有敢於凝視深淵之人，才能看清災厄的全貌。」',
+        bio: '曾任王國宮廷首席煉金術士，因私自研究古代深淵魔導書而離開王都，成立神秘組織「黑鴉結社」。精通高破壞力的暗雷咒法與空間轉移術，立場難以捉摸，卻屢次在暗中阻止深淵魔潮擴散。',
+        specs: {
+          race: '人類（深淵魔力刻印者）',
+          age: '29 歲',
+          charClass: '暗雷大術士（星耀階）',
+          faction: '黑鴉結社（獨立）',
+          weapon: '鴉羽魔導書「深淵低語」、雷晶權杖',
+          armor: '咒印黑羽大衣、虛空護符'
+        },
         traits: [
-          { left: '情感豐富', right: '三無冷靜', val: 84, note: '表面幾乎沒有表情起伏，實際上正笨拙而認真地體會每一份溫暖。' },
-          { left: '主動出擊', right: '被動觀察', val: 76, note: '習慣先安靜聆聽與觀察周遭，唯有夥伴遭遇危險時會瞬間爆發。' },
-          { left: '過去執念', right: '當下羈絆', val: 65, note: '比起追尋被抹去的實驗編號，更珍惜現在茶屋裡的日常時光。' },
-          { left: '群體社交', right: '獨處靜思', val: 79, note: '不擅長應付喧鬧人群，喜歡在夜深人靜時獨自擦拭茶具或仰望星空。' },
-          { left: '後方支援', right: '前線突擊', val: 87, note: '憑藉高純度星源核心與重力場能力，具備壓倒性的正面破局實力。' }
+          { left: '感性直覺', right: '精密理性', val: 91, note: '習慣以冷酷的全局視角推演利弊，為達目的不惜背負惡名。' },
+          { left: '獨處靜思', right: '群體社交', val: 28, note: '長年獨自穿梭於古代遺蹟與地下書庫，極少向他人敞開心扉。' },
+          { left: '循規蹈矩', right: '即興冒險', val: 85, note: '視世俗教條如無物，為了觸及真理連禁忌術式也敢親身實驗。' },
+          { left: '情感外露', right: '內斂克制', val: 84, note: '總是帶著從容而神秘的微笑，讓人難以分辨他的真話與試探。' },
+          { left: '前線突擊', right: '後方支援', val: 76, note: '擅長以暗雷結界封鎖戰場並施放毀滅級單體咒法。' }
         ],
-        stats: [95, 76, 84, 40, 90, 99],
+        stats: [45, 98, 78, 52, 94, 98],
         portrait: '',
         timeline: [
-          { era: '星曆 213 年', cat: 'origin', title: '於廢棄地下設施甦醒', desc: '在完全沒有過往記憶的狀態下走出培養艙，被白露緋音撿回茶屋。', impact: '獲得「零號」的稱呼並學會沖泡基礎茶飲。' },
-          { era: '星曆 214 年', cat: 'turning', title: '與星見栞的懷錶產生共鳴', desc: '靠近鐘樓時胸口核心發出與栞的懷錶完全一致的頻率。', impact: '開始定期接受艾莉絲與栞的聯合檢測。' },
-          { era: '星曆 215 年', cat: 'recent', title: '覺醒片段星海記憶', desc: '在夢境中看見鐘樓地底沉睡的巨大星門與戴著面具的造物主。', impact: '決定不再逃避過去，與夥伴共同面對真相。' }
+          { era: '聖火曆 835 年', cat: 'origin', title: '破譯古代深淵石板禁文', desc: '在王家地下書庫發現三百年前大魔潮並非天災，而是人為封印鬆動所致。', impact: '因主張主動研究深淵魔力而與聖殿教廷決裂。' },
+          { era: '聖火曆 838 年', cat: 'turning', title: '自願承受「暗雷刻印」封印裂隙', desc: '在邊境孤身鎮壓失控的空間裂隙，代價是右臂永久留下紫色魔力咒印。', impact: '離開王都建立黑鴉結社，暗中監控大陸所有古神遺蹟。' },
+          { era: '聖火曆 842 年', cat: 'recent', title: '與里昂小隊在遺蹟深處交鋒', desc: '起初以敵對姿態測試眾人實力，確認里昂與賽琳娜具備守護世界的覺悟後轉為暗中協助。', impact: '將關鍵的遺蹟密鑰交予賽琳娜。' }
         ],
         trivia: [
-          { title: '學習能力極強但常識偏差', content: '能三秒心算軌道力學，卻曾把整顆檸檬連皮放進茶壺裡煮。' },
-          { title: '喜歡坐在茶屋屋簷上看星星', content: '據說能直接用肉眼看見近地軌道的廢棄空間站。' }
+          { title: '肩膀上常駐一隻會學人說話的魔導渡鴉「莫里斯」', content: '渡鴉經常在維克多裝神秘的時候拆台，抱怨主人又忘記吃晚餐。' },
+          { title: '意外地很懂得鑑別古董茶具與黑咖啡', content: '即便在荒郊野外的遺蹟營地，也會用空間魔法變出一整套銀製手沖壺。' }
         ]
       }
     ];
 
     const DEFAULT_RELATIONS = [
       {
-        a: 'shiori', b: 'kaelen', type: 'business', label: '專屬技師與供貨商',
-        aToB: '「雖然嘴上總是抱怨路途太遠，但每次我急需稀有黃銅齒輪時，他總能準時送到。」',
-        bToA: '「那傢伙修東西的時候連命都不要，我不盯著點的話，鐘樓遲早被她拆了。」',
-        event: '星曆 211 年永夜天文儀修復委託'
+        a: 'leon', b: 'selena', type: 'trust', label: '劍與魔法的雙璧搭檔',
+        aToB: '「賽琳娜的冰霜魔法總能在最危急時替我擋下側翼偷襲，雖然她唸我魯莽的時候真的很可怕……」',
+        bToA: '「笨蛋騎士總是衝得太前面，害我不得不隨時替他準備三層護盾——不過，把背後交給他確實很安心。」',
+        event: '聖火曆 842 年東南遺蹟聯合調查行動'
       },
       {
-        a: 'shiori', b: 'iris', type: 'trust', label: '午茶與藥劑閨蜜',
-        aToB: '「艾莉絲調的護眼草藥茶是熬夜修錶的救命神水，就是得記得去車站接她。」',
-        bToA: '「栞工作起來太拼命了，我得負責把她從齒輪堆裡拉出來曬曬太陽！」',
-        event: '每週三溫室甜點交換日'
+        a: 'leon', b: 'gareth', type: 'business', label: '戰友與專屬鍛造師',
+        aToB: '「『餘燼』能陪我斬斷這麼多強敵，全靠加雷斯大叔日夜不停的保養與符文強化！」',
+        bToA: '「這小子揮劍的力道越來越猛，每次回來劍刃都缺口，但看到他能活著回來比什麼都強。」',
+        event: '灰燼峽谷防衛戰與大劍「餘燼」鍛造'
       },
       {
-        a: 'shiori', b: 'helios', type: 'secret', label: '同頻懷錶的共鳴',
-        aToB: '「他胸口的核心頻率跟我的懷錶一模一樣……他一定知道鐘樓過去的秘密。」',
-        bToA: '「待在栞小姐身邊時，體內暴走的雜音會變得很安靜，像回到很久以前。」',
-        event: '星曆 214 年鐘樓新月共鳴測試'
+        a: 'leon', b: 'elena', type: 'trust', label: '前鋒與聖癒守護者',
+        aToB: '「有艾琳娜在後方支援，我就敢毫無顧忌地往前衝！只是得隨時注意別讓她走丟。」',
+        bToA: '「里昂總是把最危險的攻擊攬在自己身上，我一定要變得更強才能治癒他所有的傷！」',
+        event: '王都近郊魔物襲擊救援'
       },
       {
-        a: 'kaelen', b: 'soma', type: 'rival', label: '亦敵亦友的默契',
-        aToB: '「那位特搜官一板一眼得要命，不過背後交給他確實不會被放冷槍。」',
-        bToA: '「法律上他是灰色地帶的慣犯，但關鍵時刻他比任何人都守信。」',
-        event: '星曆 214 年港口貨櫃區突圍戰'
+        a: 'selena', b: 'victor', type: 'secret', label: '高塔同門與禁忌試探',
+        aToB: '「維克多學長明明擁有足以執掌高塔的才華，為何要選擇背負叛逆者之名踏入深淵？」',
+        bToA: '「賽琳娜依舊如當年般耀眼，希望她永遠不必像我一樣，被迫做出弄髒雙手的選擇。」',
+        event: '白銀高塔禁書庫往事與遺蹟密鑰託付'
       },
       {
-        a: 'akane', b: 'helios', type: 'trust', label: '茶屋掌櫃與夜班助手',
-        aToB: '「這孩子雖然笨拙了點，但泡茶的手藝倒是越來越有模有樣了呢。」',
-        bToA: '「緋音小姐給了我容身之處，無論發生什麼事，我都會守護這間茶屋。」',
-        event: '星曆 213 年霧夜後巷收留契約'
+        a: 'gareth', b: 'lilith', type: 'business', label: '重裝鐵匠與疾風斥候',
+        aToB: '「精靈丫頭的身手沒話說，就是那對短匕太單薄了，遲早要替她換成秘銀重刃！」',
+        bToA: '「加雷斯大叔嘴上嫌棄我的武器，結果每次磨完刀鋒利度都提升三成，真是嘴硬心軟。」',
+        event: '迷宮陷阱解除與雙生短匕淬火'
       },
       {
-        a: 'akane', b: 'soma', type: 'business', label: '情報交易與試探',
-        aToB: '「夜凪隊長每次來問案都繃著一張臉，逗起來特別有意思。」',
-        bToA: '「白露店主掌握的線索總能直指核心，雖然代價永遠是一壺難喝的苦茶。」',
-        event: '赫利俄斯機密檔案外洩案情報交換'
+        a: 'lilith', b: 'victor', type: 'rival', label: '暗影追蹤與亦敵亦友',
+        aToB: '「那個黑鴉法師滿身秘密，我可不會輕易相信他——除非他能解釋清楚遺蹟裡的暗雷印記。」',
+        bToA: '「暗夜精靈的嗅覺果然敏銳，能這麼快追蹤到我的行蹤，確實有兩把刷子。」',
+        event: '古神遺蹟外圍暗影交鋒'
       },
       {
-        a: 'iris', b: 'helios', type: 'trust', label: '核心穩定與照顧者',
-        aToB: '「零號就像剛發芽的小樹苗，需要很多溫暖的陽光和正確的常識灌溉！」',
-        bToA: '「艾莉絲的溫室有很令人安心的味道，連毛球也喜歡停在我頭上。」',
-        event: '星露草安神藥劑定期調配'
+        a: 'selena', b: 'elena', type: 'trust', label: '奧術與自然的共鳴',
+        aToB: '「艾琳娜的治癒魔力非常純粹，和她一起喝下午茶能讓人忘掉高塔裡繁瑣的權力鬥爭。」',
+        bToA: '「賽琳娜小姐雖然說話冷冷的，但每次我迷路時都是她第一個放出星光指引我方向！」',
+        event: '古代星紋雙重結界共鳴實驗'
       }
     ];
 
@@ -1884,7 +2283,7 @@
       { left: '獨處靜思', right: '群體社交', val: 50, note: '' },
       { left: '循規蹈矩', right: '即興冒險', val: 50, note: '' },
       { left: '情感外露', right: '內斂克制', val: 50, note: '' },
-      { left: '前線突擊', right: '後方支援', val: 50, note: '' }
+      { left: '後方支援', right: '前線突擊', val: 50, note: '' }
     ];
 
     // =========================================================================
@@ -1892,7 +2291,8 @@
     // =========================================================================
     let characters = [];
     let relations = [];
-    let currentCharId = 'shiori';
+    let worldData = JSON.parse(JSON.stringify(DEFAULT_WORLD));
+    let currentCharId = 'leon';
     let currentView = 'profile';
     let graphSubView = 'graph';
     let tlFilter = 'all';
@@ -1924,18 +2324,20 @@
     function cloneDefaultData() {
       return {
         characters: JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)),
-        relations: JSON.parse(JSON.stringify(DEFAULT_RELATIONS))
+        relations: JSON.parse(JSON.stringify(DEFAULT_RELATIONS)),
+        world: JSON.parse(JSON.stringify(DEFAULT_WORLD))
       };
     }
 
     async function initApp() {
-      const localCache = localStorage.getItem('astral_oc_archive_v1');
+      const localCache = localStorage.getItem('eldencia_oc_archive_v1');
       if (localCache) {
         try {
           const parsed = JSON.parse(localCache);
           if (parsed.characters?.length) {
             characters = parsed.characters;
             relations = parsed.relations || [];
+            if (parsed.world) worldData = parsed.world;
           }
         } catch (e) {}
       }
@@ -1944,6 +2346,7 @@
         const def = cloneDefaultData();
         characters = def.characters;
         relations = def.relations;
+        worldData = def.world;
       }
 
       currentCharId = characters[0].id;
@@ -2025,10 +2428,11 @@
       if (data?.data?.characters?.length > 0) {
         characters = data.data.characters;
         relations = data.data.relations || [];
+        if (data.data.world) worldData = data.data.world;
         if (!characters.some(c => c.id === currentCharId)) {
           currentCharId = characters[0].id;
         }
-        localStorage.setItem('astral_oc_archive_v1', JSON.stringify({ characters, relations }));
+        localStorage.setItem('eldencia_oc_archive_v1', JSON.stringify({ characters, relations, world: worldData }));
         renderAll();
         updateSyncStatus(isAdmin ? '管理員已連線（雲端同步）' : '已同步最新雲端檔案', '#10B981');
       } else {
@@ -2037,8 +2441,8 @@
     }
 
     async function persistData() {
-      const payload = { characters, relations };
-      localStorage.setItem('astral_oc_archive_v1', JSON.stringify(payload));
+      const payload = { characters, relations, world: worldData };
+      localStorage.setItem('eldencia_oc_archive_v1', JSON.stringify(payload));
 
       if (!db) {
         showToast('已儲存至本機瀏覽器快取！');
@@ -2135,6 +2539,7 @@
       renderProfile(char);
       renderNetworkGraph();
       renderMatrixTable();
+      renderWorldView();
     }
 
     function renderCharPills() {
@@ -2166,11 +2571,17 @@
       currentView = view;
       document.getElementById('viewProfile').style.display = view === 'profile' ? 'block' : 'none';
       document.getElementById('viewRelations').style.display = view === 'relations' ? 'block' : 'none';
+      document.getElementById('viewWorld').style.display = view === 'world' ? 'block' : 'none';
+
       document.getElementById('tabProfile').classList.toggle('active', view === 'profile');
       document.getElementById('tabRelations').classList.toggle('active', view === 'relations');
+      document.getElementById('tabWorld').classList.toggle('active', view === 'world');
+
       if (view === 'relations') {
         renderNetworkGraph();
         renderMatrixTable();
+      } else if (view === 'world') {
+        renderWorldView();
       }
     }
 
@@ -2199,19 +2610,25 @@
         </div>
       `).join('');
 
-      document.getElementById('heroCode').textContent = c.code || 'ARCHIVE RECORD';
+      document.getElementById('heroCode').textContent = c.code || 'GUILD ARCHIVE RECORD';
       document.getElementById('heroName').textContent = c.name;
       document.getElementById('heroEn').textContent = c.enName || '';
+
+      const elems = c.elements || [];
+      document.getElementById('heroElements').innerHTML = elems.map(el => getElementBadgeHtml(el)).join('');
+
       document.getElementById('heroTags').innerHTML = (c.tags || []).map(t => `<span class="tag"># ${escapeHtml(t)}</span>`).join('');
       document.getElementById('heroQuote').textContent = c.quote || '「尚未登錄代表台詞。」';
       document.getElementById('heroBio').textContent = c.bio || '';
 
       const sp = c.specs || {};
       const specItems = [
+        { k: '種族 / 血統', v: sp.race || '人類' },
         { k: '年齡 / 外觀', v: sp.age || '未知' },
-        { k: '身高 / 體型', v: sp.height || '未知' },
-        { k: '所屬陣營', v: sp.faction || '無所屬' },
-        { k: '能力 / 專長', v: sp.ability || '未登錄' }
+        { k: '主修職業 / 位階', v: sp.charClass || sp.ability || '冒險者' },
+        { k: '所屬陣營 / 公會', v: sp.faction || '無所屬' },
+        { k: '⚔️ 主武器 / 法器', v: sp.weapon || '未配備' },
+        { k: '🛡️ 防具 / 聖遺物', v: sp.armor || '輕便旅裝' }
       ];
       document.getElementById('heroSpecs').innerHTML = specItems.map(i => `
         <div class="spec-item">
@@ -2234,7 +2651,6 @@
             ? `偏向 ${tr.right}`
             : `偏向 ${tr.left}`;
 
-        // Calculate dual-direction bar from 50% center marker
         const barLeft = rightVal >= 50 ? 50 : rightVal;
         const barWidth = Math.abs(rightVal - 50);
 
@@ -2275,20 +2691,20 @@
             </radialGradient>
           </defs>
           <rect width="300" height="400" fill="url(#g_${c.id})" />
-          <circle cx="150" cy="175" r="96" fill="none" stroke="${col}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 4" />
-          <circle cx="150" cy="175" r="72" fill="none" stroke="${col}" stroke-opacity="0.6" stroke-width="1.5" />
-          <polygon points="150,88 225,218 75,218" fill="none" stroke="${col}" stroke-opacity="0.4" stroke-width="1.2" />
-          <polygon points="150,262 225,132 75,132" fill="none" stroke="${col}" stroke-opacity="0.4" stroke-width="1.2" />
-          <text x="150" y="196" text-anchor="middle" fill="${col}" font-family="Cinzel, serif" font-size="64" font-weight="700" opacity="0.9">${escapeHtml(initial)}</text>
+          <circle cx="150" cy="175" r="98" fill="none" stroke="${col}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 4" />
+          <circle cx="150" cy="175" r="74" fill="none" stroke="${col}" stroke-opacity="0.65" stroke-width="1.6" />
+          <polygon points="150,84 228,220 72,220" fill="none" stroke="${col}" stroke-opacity="0.45" stroke-width="1.2" />
+          <polygon points="150,266 228,130 72,130" fill="none" stroke="${col}" stroke-opacity="0.45" stroke-width="1.2" />
+          <text x="150" y="196" text-anchor="middle" fill="${col}" font-family="Cinzel, serif" font-size="64" font-weight="700" opacity="0.92">${escapeHtml(initial)}</text>
           <text x="150" y="318" text-anchor="middle" fill="#F1F5F9" font-family="Noto Serif TC, serif" font-size="20" font-weight="700">${escapeHtml(c.name)}</text>
-          <text x="150" y="344" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">${escapeHtml((c.enName || '').toUpperCase())}</text>
+          <text x="150" y="344" text-anchor="middle" fill="#94A3B8" font-family="Cinzel, monospace" font-size="11" letter-spacing="2">${escapeHtml((c.enName || '').toUpperCase())}</text>
         </svg>
       `;
     }
 
     function renderRadarSVG(stats, color) {
-      const labels = ['武力', '智謀', '敏捷', '交涉', '韌性', '星源'];
-      const cx = 150, cy = 150, r = 100;
+      const labels = ['物攻', '魔威', '敏捷', '物防', '魔抗', '魔力'];
+      const cx = 150, cy = 150, r = 98;
       const pts = stats.map((val, i) => {
         const angle = (Math.PI / 3) * i - Math.PI / 2;
         const dist = (Math.max(0, Math.min(100, val)) / 100) * r;
@@ -2307,8 +2723,8 @@
         const angle = (Math.PI / 3) * i - Math.PI / 2;
         const x2 = cx + r * Math.cos(angle);
         const y2 = cy + r * Math.sin(angle);
-        const lx = cx + (r + 24) * Math.cos(angle);
-        const ly = cy + (r + 24) * Math.sin(angle) + 4;
+        const lx = cx + (r + 25) * Math.cos(angle);
+        const ly = cy + (r + 25) * Math.sin(angle) + 4;
         return `
           <line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(148,163,184,0.2)" stroke-width="1" />
           <text x="${lx}" y="${ly}" text-anchor="middle" fill="#CBD5E1" font-size="12" font-family="Noto Sans TC">${labels[i]} ${stats[i]}</text>
@@ -2336,11 +2752,11 @@
     }
 
     function renderTimeline(c) {
-      const catNames = { origin: '童年與起源', turning: '轉折事件', recent: '近期動向' };
+      const catNames = { origin: '出身與覺醒', turning: '轉折戰役', recent: '近期遠征' };
       const list = (c.timeline || []).filter(item => tlFilter === 'all' || item.cat === tlFilter);
       const wrap = document.getElementById('timelineList');
       if (!list.length) {
-        wrap.innerHTML = `<div class="card" style="color:var(--text-secondary); font-size:0.88rem;">此分類尚無時間線紀錄。</div>`;
+        wrap.innerHTML = `<div class="card" style="color:var(--text-secondary); font-size:0.88rem;">此分類尚無冒險時間線紀錄。</div>`;
         return;
       }
       wrap.innerHTML = list.map((item, idx) => `
@@ -2359,10 +2775,10 @@
 
     function getRelTypeMeta(type) {
       const map = {
-        trust: { label: '友好信賴', color: '#10B981', bg: 'rgba(16,185,129,0.16)' },
-        business: { label: '商業合作', color: '#F59E0B', bg: 'rgba(245,158,11,0.16)' },
+        trust: { label: '戰友信賴', color: '#10B981', bg: 'rgba(16,185,129,0.16)' },
+        business: { label: '委託合作', color: '#F59E0B', bg: 'rgba(245,158,11,0.16)' },
         rival: { label: '對立警戒', color: '#F43F5E', bg: 'rgba(244,63,94,0.16)' },
-        secret: { label: '過去淵源', color: '#A855F7', bg: 'rgba(168,85,247,0.16)' }
+        secret: { label: '禁忌淵源', color: '#A855F7', bg: 'rgba(168,85,247,0.16)' }
       };
       return map[type] || map.trust;
     }
@@ -2750,21 +3166,168 @@
     }
 
     // =========================================================================
-    // 10. 完整角色編輯器（含推薦色系 + 4 組色票 + 雙極性格 + 時間線 + 彩蛋）
+    // 10. 世界觀檔案館渲染與管理員編輯器
+    // =========================================================================
+    function renderWorldView() {
+      const w = worldData || DEFAULT_WORLD;
+      document.getElementById('worldEraDisplay').textContent = w.era || '紀年曆法：聖火曆';
+      document.getElementById('worldTitleDisplay').textContent = w.title || '奇幻大陸檔案';
+      document.getElementById('worldTagsDisplay').innerHTML = (w.tags || []).map(t => `<span class="tag"># ${escapeHtml(t)}</span>`).join('');
+      document.getElementById('worldMottoDisplay').textContent = w.motto || '「劍鋒所指，星辰為證。」';
+      document.getElementById('worldSummaryDisplay').textContent = w.summary || '';
+
+      document.getElementById('worldLawsGrid').innerHTML = (w.laws || []).map(l => `
+        <div class="lore-card">
+          <div class="lore-card-top">
+            <div class="lore-card-title">${escapeHtml(l.title)}</div>
+            <span class="lore-badge">${escapeHtml(l.badge || '世界法則')}</span>
+          </div>
+          <div class="lore-desc">${escapeHtml(l.desc)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('worldRegionsGrid').innerHTML = (w.regions || []).map(r => `
+        <div class="lore-card">
+          <div class="lore-card-top">
+            <div class="lore-card-title">${escapeHtml(r.title)}</div>
+            <span class="lore-badge">${escapeHtml(r.badge || '地理區域')}</span>
+          </div>
+          <div class="lore-desc">${escapeHtml(r.desc)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('worldFactionsGrid').innerHTML = (w.factions || []).map(f => {
+        const members = characters.filter(c => (c.specs?.faction || '').includes(f.title.slice(0, 3)) || f.title.includes((c.specs?.faction || '___').slice(0, 3)));
+        return `
+          <div class="lore-card">
+            <div class="lore-card-top">
+              <div class="lore-card-title">${escapeHtml(f.title)}</div>
+              <span class="lore-badge">${escapeHtml(f.badge || '勢力組織')}</span>
+            </div>
+            <div class="lore-desc">${escapeHtml(f.desc)}</div>
+            ${members.length ? `
+              <div class="member-chips">
+                <span style="font-size:0.72rem; color:var(--text-muted); align-self:center;">關聯成員：</span>
+                ${members.map(m => `<button class="btn btn-sm" style="padding:0.15rem 0.5rem; font-size:0.72rem;" onclick="selectChar('${m.id}')">${escapeHtml(m.name)}</button>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const q = (document.getElementById('glossarySearchInput')?.value || '').trim().toLowerCase();
+      const filteredGlossary = (w.glossary || []).filter(g =>
+        !q ||
+        (g.term || '').toLowerCase().includes(q) ||
+        (g.category || '').toLowerCase().includes(q) ||
+        (g.desc || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('worldGlossaryGrid').innerHTML = filteredGlossary.length
+        ? filteredGlossary.map(g => `
+          <div class="lore-card">
+            <div class="lore-card-top">
+              <div class="lore-card-title">${escapeHtml(g.term)}</div>
+              <span class="lore-badge">${escapeHtml(g.category || '名詞')}</span>
+            </div>
+            <div class="lore-desc">${escapeHtml(g.desc)}</div>
+          </div>
+        `).join('')
+        : `<div class="lore-card" style="color:var(--text-secondary);">找不到符合「${escapeHtml(q)}」的奇幻詞典條目。</div>`;
+    }
+
+    function openWorldModal() {
+      const w = worldData || DEFAULT_WORLD;
+      document.getElementById('wTitle').value = w.title || '';
+      document.getElementById('wEra').value = w.era || '';
+      document.getElementById('wTags').value = (w.tags || []).join(', ');
+      document.getElementById('wMotto').value = w.motto || '';
+      document.getElementById('wSummary').value = w.summary || '';
+
+      const lawsWrap = document.getElementById('wLawsList');
+      lawsWrap.innerHTML = '';
+      (w.laws || []).forEach(item => addWorldRow('wLawsList', 'law', item));
+
+      const regWrap = document.getElementById('wRegionsList');
+      regWrap.innerHTML = '';
+      (w.regions || []).forEach(item => addWorldRow('wRegionsList', 'region', item));
+
+      const facWrap = document.getElementById('wFactionsList');
+      facWrap.innerHTML = '';
+      (w.factions || []).forEach(item => addWorldRow('wFactionsList', 'faction', item));
+
+      const gloWrap = document.getElementById('wGlossaryList');
+      gloWrap.innerHTML = '';
+      (w.glossary || []).forEach(item => addWorldRow('wGlossaryList', 'glossary', item));
+
+      document.getElementById('worldModal').classList.add('show');
+    }
+
+    function addWorldRow(containerId, kind, item = {}) {
+      const wrap = document.getElementById(containerId);
+      const div = document.createElement('div');
+      div.className = 'sub-editor-row world-ed-row';
+      const titleVal = kind === 'glossary' ? (item.term || '') : (item.title || '');
+      const badgeVal = kind === 'glossary' ? (item.category || '') : (item.badge || '');
+      const phTitle = kind === 'glossary' ? '專有名詞（例：秘銀）' : '條目標題';
+      const phBadge = kind === 'glossary' ? '分類（例：稀有金屬）' : '標籤徽章（例：魔法法則）';
+
+      div.innerHTML = `
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr auto; gap:0.45rem;">
+          <input type="text" class="w-ed-title" placeholder="${phTitle}" value="${escapeHtml(titleVal)}" />
+          <input type="text" class="w-ed-badge" placeholder="${phBadge}" value="${escapeHtml(badgeVal)}" />
+          <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('.world-ed-row').remove()">刪除</button>
+        </div>
+        <input type="text" class="w-ed-desc" placeholder="詳細設定描述" value="${escapeHtml(item.desc || '')}" />
+      `;
+      wrap.appendChild(div);
+    }
+
+    async function saveWorldForm() {
+      const collectRows = (containerId, isGlossary = false) =>
+        Array.from(document.querySelectorAll(`#${containerId} .world-ed-row`)).map(row => {
+          const t = row.querySelector('.w-ed-title').value.trim();
+          const b = row.querySelector('.w-ed-badge').value.trim();
+          const d = row.querySelector('.w-ed-desc').value.trim();
+          return isGlossary
+            ? { term: t || '未命名名詞', category: b || '詞典', desc: d }
+            : { title: t || '未命名條目', badge: b || '設定', desc: d };
+        });
+
+      worldData = {
+        title: document.getElementById('wTitle').value.trim() || '艾爾登西亞大陸',
+        era: document.getElementById('wEra').value.trim(),
+        tags: document.getElementById('wTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+        motto: document.getElementById('wMotto').value.trim(),
+        summary: document.getElementById('wSummary').value.trim(),
+        laws: collectRows('wLawsList', false),
+        regions: collectRows('wRegionsList', false),
+        factions: collectRows('wFactionsList', false),
+        glossary: collectRows('wGlossaryList', true)
+      };
+
+      closeModal('worldModal');
+      renderWorldView();
+      await persistData();
+    }
+
+    // =========================================================================
+    // 11. 完整角色編輯器（含推薦色系 + 4 組色票 + 雙極性格 + 時間線 + 彩蛋）
     // =========================================================================
     function openCharModal(editExisting) {
       isEditingChar = editExisting;
       const c = editExisting ? getCurrentChar() : {
         id: 'oc_' + Date.now(),
-        code: `ARCHIVE NO. 0${characters.length + 1}`,
+        code: `GUILD ARCHIVE NO. 0${characters.length + 1}`,
         name: '',
         enName: '',
         accent: PALETTE_PRESETS[0].accent,
         swatches: JSON.parse(JSON.stringify(PALETTE_PRESETS[0].swatches)),
+        elements: ['火'],
         tags: [],
         quote: '',
         bio: '',
-        specs: { age: '', height: '', faction: '', ability: '' },
+        specs: { race: '人類', age: '', charClass: '', faction: '', weapon: '', armor: '' },
         traits: JSON.parse(JSON.stringify(STANDARD_TRAITS_TEMPLATE)),
         stats: [60, 60, 60, 60, 60, 60],
         portrait: '',
@@ -2778,13 +3341,16 @@
       document.getElementById('fName').value = c.name;
       document.getElementById('fEnName').value = c.enName || '';
       document.getElementById('fCode').value = c.code || '';
+      document.getElementById('fElements').value = (c.elements || []).join(', ');
       document.getElementById('fTags').value = (c.tags || []).join(', ');
       document.getElementById('fQuote').value = c.quote || '';
       document.getElementById('fBio').value = c.bio || '';
+      document.getElementById('fRace').value = c.specs?.race || '';
       document.getElementById('fAge').value = c.specs?.age || '';
-      document.getElementById('fHeight').value = c.specs?.height || '';
+      document.getElementById('fClass').value = c.specs?.charClass || c.specs?.ability || '';
       document.getElementById('fFaction').value = c.specs?.faction || '';
-      document.getElementById('fAbility').value = c.specs?.ability || '';
+      document.getElementById('fWeapon').value = c.specs?.weapon || '';
+      document.getElementById('fArmor').value = c.specs?.armor || '';
 
       draftAccent = c.accent || '#F59E0B';
       draftSwatches = (c.swatches && c.swatches.length === 4)
@@ -2836,7 +3402,7 @@
           " />
           <span class="tr-ed-rval" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--accent); min-width:38px; text-align:right;">${rightVal}%</span>
         </div>
-        <input type="text" class="tr-ed-note" placeholder="行為表現註解（選填，例：面對危急時總是冷靜計算最佳路徑）" value="${escapeHtml(tr.note || '')}" />
+        <input type="text" class="tr-ed-note" placeholder="行為表現註解（選填，例：面對魔物突襲時總是一馬當先）" value="${escapeHtml(tr.note || '')}" />
       `;
       wrap.appendChild(div);
     }
@@ -2900,11 +3466,11 @@
       div.className = 'sub-editor-row tl-ed-row';
       div.innerHTML = `
         <div class="form-grid" style="grid-template-columns: 1fr 1fr auto;">
-          <input type="text" class="tl-ed-era" placeholder="時間點（例：星曆 215 年）" value="${escapeHtml(item.era)}" />
+          <input type="text" class="tl-ed-era" placeholder="時間點（例：聖火曆 842 年）" value="${escapeHtml(item.era)}" />
           <select class="tl-ed-cat">
-            <option value="origin" ${item.cat === 'origin' ? 'selected' : ''}>童年與起源</option>
-            <option value="turning" ${item.cat === 'turning' ? 'selected' : ''}>轉折事件</option>
-            <option value="recent" ${item.cat === 'recent' ? 'selected' : ''}>近期動向</option>
+            <option value="origin" ${item.cat === 'origin' ? 'selected' : ''}>出身與覺醒</option>
+            <option value="turning" ${item.cat === 'turning' ? 'selected' : ''}>轉折戰役</option>
+            <option value="recent" ${item.cat === 'recent' ? 'selected' : ''}>近期遠征</option>
           </select>
           <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('.tl-ed-row').remove()">刪除</button>
         </div>
@@ -2957,22 +3523,28 @@
       }));
 
       const stats = [0,1,2,3,4,5].map(i => parseInt(document.getElementById(`s${i}`).value, 10) || 50);
+      const elements = document.getElementById('fElements').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
       const tags = document.getElementById('fTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+      const specsObj = {
+        race: document.getElementById('fRace').value.trim(),
+        age: document.getElementById('fAge').value.trim(),
+        charClass: document.getElementById('fClass').value.trim(),
+        faction: document.getElementById('fFaction').value.trim(),
+        weapon: document.getElementById('fWeapon').value.trim(),
+        armor: document.getElementById('fArmor').value.trim()
+      };
 
       if (isEditingChar) {
         const c = getCurrentChar();
         c.name = name;
         c.enName = document.getElementById('fEnName').value.trim();
         c.code = document.getElementById('fCode').value.trim();
+        c.elements = elements;
         c.tags = tags;
         c.quote = document.getElementById('fQuote').value.trim();
         c.bio = document.getElementById('fBio').value.trim();
-        c.specs = {
-          age: document.getElementById('fAge').value.trim(),
-          height: document.getElementById('fHeight').value.trim(),
-          faction: document.getElementById('fFaction').value.trim(),
-          ability: document.getElementById('fAbility').value.trim()
-        };
+        c.specs = specsObj;
         c.accent = draftSwatches[0]?.hex || draftAccent;
         c.swatches = draftSwatches;
         c.traits = traits;
@@ -2983,20 +3555,16 @@
         const newId = 'oc_' + Date.now();
         characters.push({
           id: newId,
-          code: document.getElementById('fCode').value.trim() || `ARCHIVE NO. 0${characters.length + 1}`,
+          code: document.getElementById('fCode').value.trim() || `GUILD ARCHIVE NO. 0${characters.length + 1}`,
           name,
           enName: document.getElementById('fEnName').value.trim(),
           accent: draftSwatches[0]?.hex || draftAccent,
           swatches: draftSwatches,
+          elements,
           tags,
           quote: document.getElementById('fQuote').value.trim(),
           bio: document.getElementById('fBio').value.trim(),
-          specs: {
-            age: document.getElementById('fAge').value.trim(),
-            height: document.getElementById('fHeight').value.trim(),
-            faction: document.getElementById('fFaction').value.trim(),
-            ability: document.getElementById('fAbility').value.trim()
-          },
+          specs: specsObj,
           traits: traits.length ? traits : JSON.parse(JSON.stringify(STANDARD_TRAITS_TEMPLATE)),
           stats,
           portrait: '',
@@ -3030,7 +3598,7 @@
     }
 
     // =========================================================================
-    // 11. 立繪上傳（優先使用 Supabase Storage，未啟用則轉 Base64）
+    // 12. 立繪上傳（優先使用 Supabase Storage，未啟用則轉 Base64）
     // =========================================================================
     async function handlePortraitUpload(event) {
       const file = event.target.files[0];
@@ -3066,17 +3634,17 @@
     }
 
     // =========================================================================
-    // 12. JSON 匯出 / 匯入與輔助工具
+    // 13. JSON 匯出 / 匯入與輔助工具
     // =========================================================================
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ characters, relations }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ characters, relations, world: worldData }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `astral_chronicles_v1.0.2_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `eldencia_chronicles_v1.1.0_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已匯出世界觀完整 JSON 檔案！');
+      showToast('已匯出劍與魔法世界觀完整 JSON 檔案！');
     }
 
     function triggerImportJSON() {
@@ -3096,6 +3664,7 @@
           }
           characters = parsed.characters;
           relations = parsed.relations || [];
+          if (parsed.world) worldData = parsed.world;
           currentCharId = characters[0].id;
           renderAll();
           await persistData();
